@@ -6,6 +6,7 @@ plugins {
 
 // Large campus models are local-only and opt-in. The default clone/build uses the lightweight flat map.
 val includeCampus3d = providers.gradleProperty("includeCampus3d").orNull?.toBoolean() == true
+val wristTimelineLab = providers.gradleProperty("wristTimelineLab").orNull?.toBoolean() == true
 
 android {
     namespace = "com.cike.space"
@@ -17,13 +18,18 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("boolean", "WRIST_TIMELINE_LAB", "false")
 
         testInstrumentationRunner = "com.cike.space.memory.PhotoTestRunner"
         ndk { abiFilters.add("arm64-v8a") }
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "WRIST_TIMELINE_LAB", wristTimelineLab.toString())
+        }
         release {
+            buildConfigField("boolean", "WRIST_TIMELINE_LAB", "false")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -41,6 +47,7 @@ android {
     androidResources { noCompress += "glb" }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     providers.gradleProperty("photoSamplesDir").orNull?.let { sampleDirectory ->
         val samples = rootProject.file(sampleDirectory)
