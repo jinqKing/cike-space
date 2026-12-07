@@ -6,6 +6,7 @@ Copyright 2026 Cike Space Contributors, for original material to the extent of t
 |---|---|
 | Original code in `app/src/`, `tools/`, `scripts/`, original docs and `app/src/debug/assets/campus/demo-schedule.json` | Apache-2.0, excluding listed assets |
 | `.agents/skills/**` | Apache-2.0 as declared in each of the 18 PICO Spatial Skill `SKILL.md` files; references retain their included notices |
+| `.agents/skills/pico-spatial-app-designer/design/scripts/vendor/es-module-lexer/**` | MIT; retain the bundled `LICENSE` notice |
 | `data/odbl/yanyuan/basemap.geojson` and `app/src/main/assets/campus/yanyuan-flat-buildings.json` | ODbL-1.0, including Cike's authorized database refinements. © OpenStreetMap contributors. No NC restriction. |
 | Geographic frame in `data/odbl/yanyuan/render-config.json` and `app/src/main/assets/campus/yanyuan-flat-frame.json` | ODbL-1.0 to the extent derived from map data; original palette/rendering settings are Apache-2.0 |
 | `app/src/main/assets/campus/yanyuan-flat.glb` | CC-BY-NC-SA-4.0 **only for the original visual design/produced work**; underlying map data remains ODbL-1.0 and is available in `data/odbl/yanyuan/`. Extracted OSM data is not subject to NC. |

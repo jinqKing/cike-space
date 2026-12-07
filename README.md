@@ -108,6 +108,7 @@ chmod +x gradlew
 
 ```text
 cike-space/
+├── .agents/skills/       # 项目级 PICO Spatial Skills
 ├── app/src/
 │   ├── main/
 │   │   ├── java/com/cike/space/
@@ -127,7 +128,7 @@ cike-space/
 └── tools/                 # 地图和模型处理工具
 ```
 
-进一步阅读：[总体架构](docs/ARCHITECTURE-v1.md) · [数据与资产规范](docs/DATA-LAYOUT.md) · [回忆设计](docs/MEMORY-SPEC.md) · [PICO Space Program 2026 项目档案](docs/competition/pico-space-program-2026/README.md) · [旧燕园沙盘原型记录](docs/archive/yanyuan-sandbox/README.md)
+进一步阅读：[总体架构](docs/ARCHITECTURE-v1.md) · [数据与资产规范](docs/DATA-LAYOUT.md) · [回忆设计](docs/MEMORY-SPEC.md) · [PICO Space Program 2026 项目档案](docs/competition/pico-space-program-2026/README.md) · [历史项目档案](docs/archive/README.md) · [旧燕园沙盘原型记录](docs/archive/yanyuan-sandbox/README.md)
 
 ## 相关项目 · Related Projects
 
