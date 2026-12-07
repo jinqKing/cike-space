@@ -35,3 +35,32 @@ google-services.json
 .kotlin/
 *.aab
 app/release/
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+*.crt
+secrets/
+credentials/
+local.properties
+
+# Local-only photo QA samples may contain EXIF GPS, time and device metadata
+/qa-photo/samples/*
+!/qa-photo/samples/.gitkeep
+/qa-photo/reports/*
+!/qa-photo/reports/.gitkeep
+
+# Local QA screenshots, recordings and reports (never bulk-publish)
+/qa-artifacts/*
+!/qa-artifacts/README.md
+
+# Optional campus 3D assets: keep in this workspace; obtain/clear rights separately
+/assets/debug/campus/*
+!/assets/debug/campus/README.md
+/assets/vendor-unreviewed/*
+!/assets/vendor-unreviewed/README.md

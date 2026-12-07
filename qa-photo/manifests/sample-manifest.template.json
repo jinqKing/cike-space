@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "samples": [
+    {
+      "id": "sample-001",
+      "file": "sample-001.heic",
+      "sha256": "<sha256>",
+      "expected": {
+        "format": "HEIC",
+        "hasGps": false,
+        "hasCaptureTime": true,
+        "isLivePhoto": false
+      }
+    }
+  ]
+}

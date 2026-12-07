@@ -1,0 +1,2110 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "courseCount": 150,
+  "activityCount": 60,
+  "defaultDay": 0,
+  "defaultMinute": 650,
+  "items": [
+    {
+      "id": "C001",
+      "building": "第一教学楼",
+      "title": "数学分析",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C002",
+      "building": "第一教学楼",
+      "title": "高等代数",
+      "activity": false,
+      "day": 1,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C003",
+      "building": "第一教学楼",
+      "title": "解析几何",
+      "activity": false,
+      "day": 2,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C004",
+      "building": "第一教学楼",
+      "title": "概率论",
+      "activity": false,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C005",
+      "building": "第一教学楼",
+      "title": "数理统计",
+      "activity": false,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C006",
+      "building": "第一教学楼",
+      "title": "离散数学",
+      "activity": false,
+      "day": 0,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C007",
+      "building": "第一教学楼",
+      "title": "常微分方程",
+      "activity": false,
+      "day": 1,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C008",
+      "building": "第一教学楼",
+      "title": "数值分析",
+      "activity": false,
+      "day": 2,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C009",
+      "building": "第一教学楼",
+      "title": "复变函数",
+      "activity": false,
+      "day": 3,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C010",
+      "building": "第一教学楼",
+      "title": "实变函数",
+      "activity": false,
+      "day": 4,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C011",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "逻辑与思辨",
+      "activity": false,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C012",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "科学史",
+      "activity": false,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C013",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "艺术鉴赏",
+      "activity": false,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C014",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "世界文明",
+      "activity": false,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C015",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "城市文化",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C016",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "学术写作",
+      "activity": false,
+      "day": 1,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C017",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "公共表达",
+      "activity": false,
+      "day": 2,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C018",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "社会调查",
+      "activity": false,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C019",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "批判性阅读",
+      "activity": false,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C020",
+      "building": "第二教学楼（李兆基楼）",
+      "title": "设计思维",
+      "activity": false,
+      "day": 0,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C021",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "程序设计",
+      "activity": false,
+      "day": 2,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C022",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "数据结构",
+      "activity": false,
+      "day": 3,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C023",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "算法导论",
+      "activity": false,
+      "day": 4,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C024",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "计算机网络",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C025",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "操作系统",
+      "activity": false,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C026",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "数据库原理",
+      "activity": false,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C027",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "软件工程",
+      "activity": false,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C028",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "机器学习",
+      "activity": false,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C029",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "计算机视觉",
+      "activity": false,
+      "day": 0,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C030",
+      "building": "第三教学楼（刘卿楼）",
+      "title": "人机交互",
+      "activity": false,
+      "day": 1,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C031",
+      "building": "第四教学楼",
+      "title": "工程数学",
+      "activity": false,
+      "day": 3,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C032",
+      "building": "第四教学楼",
+      "title": "电路分析",
+      "activity": false,
+      "day": 4,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C033",
+      "building": "第四教学楼",
+      "title": "数字电路",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C034",
+      "building": "第四教学楼",
+      "title": "模拟电路",
+      "activity": false,
+      "day": 1,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C035",
+      "building": "第四教学楼",
+      "title": "信号处理",
+      "activity": false,
+      "day": 2,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C036",
+      "building": "第四教学楼",
+      "title": "自动控制",
+      "activity": false,
+      "day": 3,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C037",
+      "building": "第四教学楼",
+      "title": "嵌入式系统",
+      "activity": false,
+      "day": 4,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C038",
+      "building": "第四教学楼",
+      "title": "测量技术",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C039",
+      "building": "第四教学楼",
+      "title": "工程设计",
+      "activity": false,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C040",
+      "building": "第四教学楼",
+      "title": "系统建模",
+      "activity": false,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C041",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "力学",
+      "activity": false,
+      "day": 4,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C042",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "热学",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C043",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "电磁学",
+      "activity": false,
+      "day": 1,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C044",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "光学",
+      "activity": false,
+      "day": 2,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C045",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "量子力学",
+      "activity": false,
+      "day": 3,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C046",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "统计物理",
+      "activity": false,
+      "day": 4,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C047",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "固体物理",
+      "activity": false,
+      "day": 0,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C048",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "原子物理",
+      "activity": false,
+      "day": 1,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C049",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "计算物理",
+      "activity": false,
+      "day": 2,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C050",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "现代光学",
+      "activity": false,
+      "day": 3,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C051",
+      "building": "化学北楼",
+      "title": "无机化学",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C052",
+      "building": "化学北楼",
+      "title": "有机化学",
+      "activity": false,
+      "day": 1,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C053",
+      "building": "化学北楼",
+      "title": "分析化学",
+      "activity": false,
+      "day": 2,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C054",
+      "building": "化学北楼",
+      "title": "物理化学",
+      "activity": false,
+      "day": 3,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C055",
+      "building": "化学北楼",
+      "title": "高分子化学",
+      "activity": false,
+      "day": 4,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C056",
+      "building": "化学北楼",
+      "title": "材料化学",
+      "activity": false,
+      "day": 0,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C057",
+      "building": "化学北楼",
+      "title": "仪器分析",
+      "activity": false,
+      "day": 1,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C058",
+      "building": "化学北楼",
+      "title": "化学实验",
+      "activity": false,
+      "day": 2,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C059",
+      "building": "化学北楼",
+      "title": "分子结构",
+      "activity": false,
+      "day": 3,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C060",
+      "building": "化学北楼",
+      "title": "化学信息学",
+      "activity": false,
+      "day": 4,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C061",
+      "building": "生命科学学院大楼",
+      "title": "细胞生物学",
+      "activity": false,
+      "day": 1,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C062",
+      "building": "生命科学学院大楼",
+      "title": "遗传学",
+      "activity": false,
+      "day": 2,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C063",
+      "building": "生命科学学院大楼",
+      "title": "生物化学",
+      "activity": false,
+      "day": 3,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C064",
+      "building": "生命科学学院大楼",
+      "title": "分子生物学",
+      "activity": false,
+      "day": 4,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C065",
+      "building": "生命科学学院大楼",
+      "title": "生态学",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C066",
+      "building": "生命科学学院大楼",
+      "title": "发育生物学",
+      "activity": false,
+      "day": 1,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C067",
+      "building": "生命科学学院大楼",
+      "title": "微生物学",
+      "activity": false,
+      "day": 2,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C068",
+      "building": "生命科学学院大楼",
+      "title": "生物信息学",
+      "activity": false,
+      "day": 3,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C069",
+      "building": "生命科学学院大楼",
+      "title": "神经科学",
+      "activity": false,
+      "day": 4,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C070",
+      "building": "生命科学学院大楼",
+      "title": "进化生物学",
+      "activity": false,
+      "day": 0,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C071",
+      "building": "地学楼",
+      "title": "地球科学导论",
+      "activity": false,
+      "day": 2,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C072",
+      "building": "地学楼",
+      "title": "地质学",
+      "activity": false,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C073",
+      "building": "地学楼",
+      "title": "地球化学",
+      "activity": false,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C074",
+      "building": "地学楼",
+      "title": "地球物理",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C075",
+      "building": "地学楼",
+      "title": "矿物学",
+      "activity": false,
+      "day": 1,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C076",
+      "building": "地学楼",
+      "title": "遥感原理",
+      "activity": false,
+      "day": 2,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C077",
+      "building": "地学楼",
+      "title": "地理信息系统",
+      "activity": false,
+      "day": 3,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C078",
+      "building": "地学楼",
+      "title": "气候科学",
+      "activity": false,
+      "day": 4,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C079",
+      "building": "地学楼",
+      "title": "自然地理",
+      "activity": false,
+      "day": 0,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C080",
+      "building": "地学楼",
+      "title": "地球系统",
+      "activity": false,
+      "day": 1,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C081",
+      "building": "经济学院",
+      "title": "微观经济学",
+      "activity": false,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C082",
+      "building": "经济学院",
+      "title": "宏观经济学",
+      "activity": false,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C083",
+      "building": "经济学院",
+      "title": "计量经济学",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C084",
+      "building": "经济学院",
+      "title": "国际经济学",
+      "activity": false,
+      "day": 1,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C085",
+      "building": "经济学院",
+      "title": "金融学",
+      "activity": false,
+      "day": 2,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C086",
+      "building": "经济学院",
+      "title": "公共经济学",
+      "activity": false,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C087",
+      "building": "经济学院",
+      "title": "劳动经济学",
+      "activity": false,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C088",
+      "building": "经济学院",
+      "title": "发展经济学",
+      "activity": false,
+      "day": 0,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C089",
+      "building": "经济学院",
+      "title": "行为经济学",
+      "activity": false,
+      "day": 1,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C090",
+      "building": "经济学院",
+      "title": "产业经济学",
+      "activity": false,
+      "day": 2,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C091",
+      "building": "光华管理学院2号楼",
+      "title": "管理学",
+      "activity": false,
+      "day": 4,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C092",
+      "building": "光华管理学院2号楼",
+      "title": "市场营销",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C093",
+      "building": "光华管理学院2号楼",
+      "title": "组织行为",
+      "activity": false,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C094",
+      "building": "光华管理学院2号楼",
+      "title": "财务管理",
+      "activity": false,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C095",
+      "building": "光华管理学院2号楼",
+      "title": "会计基础",
+      "activity": false,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C096",
+      "building": "光华管理学院2号楼",
+      "title": "运营管理",
+      "activity": false,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C097",
+      "building": "光华管理学院2号楼",
+      "title": "战略管理",
+      "activity": false,
+      "day": 0,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C098",
+      "building": "光华管理学院2号楼",
+      "title": "创业管理",
+      "activity": false,
+      "day": 1,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C099",
+      "building": "光华管理学院2号楼",
+      "title": "商务分析",
+      "activity": false,
+      "day": 2,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C100",
+      "building": "光华管理学院2号楼",
+      "title": "项目管理",
+      "activity": false,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C101",
+      "building": "国际关系学院",
+      "title": "国际关系导论",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C102",
+      "building": "国际关系学院",
+      "title": "外交史",
+      "activity": false,
+      "day": 1,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C103",
+      "building": "国际关系学院",
+      "title": "国际政治经济",
+      "activity": false,
+      "day": 2,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C104",
+      "building": "国际关系学院",
+      "title": "比较政治",
+      "activity": false,
+      "day": 3,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C105",
+      "building": "国际关系学院",
+      "title": "全球治理",
+      "activity": false,
+      "day": 4,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C106",
+      "building": "国际关系学院",
+      "title": "国际组织",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C107",
+      "building": "国际关系学院",
+      "title": "区域研究",
+      "activity": false,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C108",
+      "building": "国际关系学院",
+      "title": "安全研究",
+      "activity": false,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C109",
+      "building": "国际关系学院",
+      "title": "国际谈判",
+      "activity": false,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C110",
+      "building": "国际关系学院",
+      "title": "国际发展",
+      "activity": false,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C111",
+      "building": "法学院（凯原楼）",
+      "title": "法理学",
+      "activity": false,
+      "day": 1,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C112",
+      "building": "法学院（凯原楼）",
+      "title": "宪法学",
+      "activity": false,
+      "day": 2,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C113",
+      "building": "法学院（凯原楼）",
+      "title": "民法学",
+      "activity": false,
+      "day": 3,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C114",
+      "building": "法学院（凯原楼）",
+      "title": "刑法学",
+      "activity": false,
+      "day": 4,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C115",
+      "building": "法学院（凯原楼）",
+      "title": "行政法学",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C116",
+      "building": "法学院（凯原楼）",
+      "title": "国际法",
+      "activity": false,
+      "day": 1,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C117",
+      "building": "法学院（凯原楼）",
+      "title": "商法",
+      "activity": false,
+      "day": 2,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C118",
+      "building": "法学院（凯原楼）",
+      "title": "知识产权",
+      "activity": false,
+      "day": 3,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C119",
+      "building": "法学院（凯原楼）",
+      "title": "法律写作",
+      "activity": false,
+      "day": 4,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C120",
+      "building": "法学院（凯原楼）",
+      "title": "证据法",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C121",
+      "building": "文史楼",
+      "title": "中国古代史",
+      "activity": false,
+      "day": 2,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C122",
+      "building": "文史楼",
+      "title": "世界近代史",
+      "activity": false,
+      "day": 3,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C123",
+      "building": "文史楼",
+      "title": "史学方法",
+      "activity": false,
+      "day": 4,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C124",
+      "building": "文史楼",
+      "title": "文学理论",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C125",
+      "building": "文史楼",
+      "title": "现代文学",
+      "activity": false,
+      "day": 1,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C126",
+      "building": "文史楼",
+      "title": "古典文献",
+      "activity": false,
+      "day": 2,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C127",
+      "building": "文史楼",
+      "title": "文化史",
+      "activity": false,
+      "day": 3,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C128",
+      "building": "文史楼",
+      "title": "比较文学",
+      "activity": false,
+      "day": 4,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C129",
+      "building": "文史楼",
+      "title": "叙事研究",
+      "activity": false,
+      "day": 0,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C130",
+      "building": "文史楼",
+      "title": "思想史",
+      "activity": false,
+      "day": 1,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C131",
+      "building": "教育学院",
+      "title": "教育学原理",
+      "activity": false,
+      "day": 3,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C132",
+      "building": "教育学院",
+      "title": "教育心理学",
+      "activity": false,
+      "day": 4,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C133",
+      "building": "教育学院",
+      "title": "课程设计",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C134",
+      "building": "教育学院",
+      "title": "教育评价",
+      "activity": false,
+      "day": 1,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C135",
+      "building": "教育学院",
+      "title": "学习科学",
+      "activity": false,
+      "day": 2,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C136",
+      "building": "教育学院",
+      "title": "教育技术",
+      "activity": false,
+      "day": 3,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C137",
+      "building": "教育学院",
+      "title": "教育社会学",
+      "activity": false,
+      "day": 4,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C138",
+      "building": "教育学院",
+      "title": "教育政策",
+      "activity": false,
+      "day": 0,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C139",
+      "building": "教育学院",
+      "title": "教学方法",
+      "activity": false,
+      "day": 1,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C140",
+      "building": "教育学院",
+      "title": "教育研究",
+      "activity": false,
+      "day": 2,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "C141",
+      "building": "环境科学与工程学院",
+      "title": "环境科学导论",
+      "activity": false,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 01"
+    },
+    {
+      "id": "C142",
+      "building": "环境科学与工程学院",
+      "title": "环境化学",
+      "activity": false,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 02"
+    },
+    {
+      "id": "C143",
+      "building": "环境科学与工程学院",
+      "title": "环境工程",
+      "activity": false,
+      "day": 1,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 03"
+    },
+    {
+      "id": "C144",
+      "building": "环境科学与工程学院",
+      "title": "环境监测",
+      "activity": false,
+      "day": 2,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 04"
+    },
+    {
+      "id": "C145",
+      "building": "环境科学与工程学院",
+      "title": "大气污染控制",
+      "activity": false,
+      "day": 3,
+      "start": 650,
+      "end": 760,
+      "room": "演示教室 05"
+    },
+    {
+      "id": "C146",
+      "building": "环境科学与工程学院",
+      "title": "水处理原理",
+      "activity": false,
+      "day": 4,
+      "start": 780,
+      "end": 890,
+      "room": "演示教室 06"
+    },
+    {
+      "id": "C147",
+      "building": "环境科学与工程学院",
+      "title": "固废处理",
+      "activity": false,
+      "day": 0,
+      "start": 900,
+      "end": 1010,
+      "room": "演示教室 07"
+    },
+    {
+      "id": "C148",
+      "building": "环境科学与工程学院",
+      "title": "环境政策",
+      "activity": false,
+      "day": 1,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示教室 08"
+    },
+    {
+      "id": "C149",
+      "building": "环境科学与工程学院",
+      "title": "可持续发展",
+      "activity": false,
+      "day": 2,
+      "start": 480,
+      "end": 590,
+      "room": "演示教室 09"
+    },
+    {
+      "id": "C150",
+      "building": "环境科学与工程学院",
+      "title": "能源与环境",
+      "activity": false,
+      "day": 3,
+      "start": 600,
+      "end": 710,
+      "room": "演示教室 10"
+    },
+    {
+      "id": "A001",
+      "building": "百周年纪念讲堂",
+      "title": "校园室内乐",
+      "activity": true,
+      "day": 0,
+      "start": 620,
+      "end": 740,
+      "room": "演示场地"
+    },
+    {
+      "id": "A002",
+      "building": "百周年纪念讲堂",
+      "title": "学生戏剧展演",
+      "activity": true,
+      "day": 1,
+      "start": 600,
+      "end": 710,
+      "room": "演示场地"
+    },
+    {
+      "id": "A003",
+      "building": "百周年纪念讲堂",
+      "title": "合唱交流",
+      "activity": true,
+      "day": 2,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A004",
+      "building": "百周年纪念讲堂",
+      "title": "电影赏析",
+      "activity": true,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A005",
+      "building": "百周年纪念讲堂",
+      "title": "民乐分享",
+      "activity": true,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A006",
+      "building": "图书馆",
+      "title": "经典共读",
+      "activity": true,
+      "day": 1,
+      "start": 600,
+      "end": 710,
+      "room": "演示场地"
+    },
+    {
+      "id": "A007",
+      "building": "图书馆",
+      "title": "文献检索工作坊",
+      "activity": true,
+      "day": 2,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A008",
+      "building": "图书馆",
+      "title": "新书交流",
+      "activity": true,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A009",
+      "building": "图书馆",
+      "title": "研究笔记",
+      "activity": true,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A010",
+      "building": "图书馆",
+      "title": "数字资源体验",
+      "activity": true,
+      "day": 5,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A011",
+      "building": "英杰交流中心",
+      "title": "跨学科论坛",
+      "activity": true,
+      "day": 2,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A012",
+      "building": "英杰交流中心",
+      "title": "研究生圆桌",
+      "activity": true,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A013",
+      "building": "英杰交流中心",
+      "title": "青年创新分享",
+      "activity": true,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A014",
+      "building": "英杰交流中心",
+      "title": "校友职业交流",
+      "activity": true,
+      "day": 5,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A015",
+      "building": "英杰交流中心",
+      "title": "学术海报展示",
+      "activity": true,
+      "day": 6,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A016",
+      "building": "新太阳学生中心",
+      "title": "社团开放日",
+      "activity": true,
+      "day": 3,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A017",
+      "building": "新太阳学生中心",
+      "title": "摄影交流",
+      "activity": true,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A018",
+      "building": "新太阳学生中心",
+      "title": "志愿服务说明",
+      "activity": true,
+      "day": 5,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A019",
+      "building": "新太阳学生中心",
+      "title": "校园创意集市",
+      "activity": true,
+      "day": 6,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A020",
+      "building": "新太阳学生中心",
+      "title": "桌游交流",
+      "activity": true,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示场地"
+    },
+    {
+      "id": "A021",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "光学实验分享",
+      "activity": true,
+      "day": 4,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A022",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "物理学讨论",
+      "activity": true,
+      "day": 5,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A023",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "科学可视化",
+      "activity": true,
+      "day": 6,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A024",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "量子技术导读",
+      "activity": true,
+      "day": 0,
+      "start": 620,
+      "end": 740,
+      "room": "演示场地"
+    },
+    {
+      "id": "A025",
+      "building": "理科教学楼（黄廷方楼）",
+      "title": "科研方法交流",
+      "activity": true,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A026",
+      "building": "生命科学学院大楼",
+      "title": "生命科学讲座",
+      "activity": true,
+      "day": 5,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A027",
+      "building": "生命科学学院大楼",
+      "title": "生物影像展示",
+      "activity": true,
+      "day": 6,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A028",
+      "building": "生命科学学院大楼",
+      "title": "生态科普",
+      "activity": true,
+      "day": 0,
+      "start": 600,
+      "end": 710,
+      "room": "演示场地"
+    },
+    {
+      "id": "A029",
+      "building": "生命科学学院大楼",
+      "title": "细胞研究分享",
+      "activity": true,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A030",
+      "building": "生命科学学院大楼",
+      "title": "实验设计讨论",
+      "activity": true,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A031",
+      "building": "经济学院",
+      "title": "经济热点圆桌",
+      "activity": true,
+      "day": 6,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A032",
+      "building": "经济学院",
+      "title": "金融入门分享",
+      "activity": true,
+      "day": 0,
+      "start": 620,
+      "end": 740,
+      "room": "演示场地"
+    },
+    {
+      "id": "A033",
+      "building": "经济学院",
+      "title": "产业研究交流",
+      "activity": true,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A034",
+      "building": "经济学院",
+      "title": "公共政策午餐会",
+      "activity": true,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A035",
+      "building": "经济学院",
+      "title": "数据分析工作坊",
+      "activity": true,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A036",
+      "building": "邱德拔体育馆",
+      "title": "校园羽毛球交流",
+      "activity": true,
+      "day": 0,
+      "start": 620,
+      "end": 740,
+      "room": "演示场地"
+    },
+    {
+      "id": "A037",
+      "building": "邱德拔体育馆",
+      "title": "体能训练",
+      "activity": true,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A038",
+      "building": "邱德拔体育馆",
+      "title": "篮球友谊赛",
+      "activity": true,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A039",
+      "building": "邱德拔体育馆",
+      "title": "运动健康讲座",
+      "activity": true,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A040",
+      "building": "邱德拔体育馆",
+      "title": "趣味运动会",
+      "activity": true,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A041",
+      "building": "赛克勒考古与艺术博物馆",
+      "title": "馆藏导览",
+      "activity": true,
+      "day": 1,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A042",
+      "building": "赛克勒考古与艺术博物馆",
+      "title": "考古知识分享",
+      "activity": true,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A043",
+      "building": "赛克勒考古与艺术博物馆",
+      "title": "艺术观察",
+      "activity": true,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A044",
+      "building": "赛克勒考古与艺术博物馆",
+      "title": "文化遗产讨论",
+      "activity": true,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A045",
+      "building": "赛克勒考古与艺术博物馆",
+      "title": "博物馆教育体验",
+      "activity": true,
+      "day": 5,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A046",
+      "building": "微纳电子大厦",
+      "title": "芯片技术分享",
+      "activity": true,
+      "day": 2,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    },
+    {
+      "id": "A047",
+      "building": "微纳电子大厦",
+      "title": "电子设计交流",
+      "activity": true,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A048",
+      "building": "微纳电子大厦",
+      "title": "智能硬件体验",
+      "activity": true,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A049",
+      "building": "微纳电子大厦",
+      "title": "微纳制造导读",
+      "activity": true,
+      "day": 5,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A050",
+      "building": "微纳电子大厦",
+      "title": "工程创新讨论",
+      "activity": true,
+      "day": 6,
+      "start": 600,
+      "end": 710,
+      "room": "演示场地"
+    },
+    {
+      "id": "A051",
+      "building": "教育学院",
+      "title": "学习方法工作坊",
+      "activity": true,
+      "day": 3,
+      "start": 900,
+      "end": 1010,
+      "room": "演示场地"
+    },
+    {
+      "id": "A052",
+      "building": "教育学院",
+      "title": "教学设计分享",
+      "activity": true,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A053",
+      "building": "教育学院",
+      "title": "教育技术交流",
+      "activity": true,
+      "day": 5,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A054",
+      "building": "教育学院",
+      "title": "阅读与成长",
+      "activity": true,
+      "day": 6,
+      "start": 600,
+      "end": 710,
+      "room": "演示场地"
+    },
+    {
+      "id": "A055",
+      "building": "教育学院",
+      "title": "青年教育论坛",
+      "activity": true,
+      "day": 0,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A056",
+      "building": "国际关系学院",
+      "title": "国际文化交流",
+      "activity": true,
+      "day": 4,
+      "start": 1140,
+      "end": 1250,
+      "room": "演示场地"
+    },
+    {
+      "id": "A057",
+      "building": "国际关系学院",
+      "title": "模拟谈判体验",
+      "activity": true,
+      "day": 5,
+      "start": 480,
+      "end": 590,
+      "room": "演示场地"
+    },
+    {
+      "id": "A058",
+      "building": "国际关系学院",
+      "title": "全球议题讨论",
+      "activity": true,
+      "day": 6,
+      "start": 600,
+      "end": 710,
+      "room": "演示场地"
+    },
+    {
+      "id": "A059",
+      "building": "国际关系学院",
+      "title": "跨文化沟通",
+      "activity": true,
+      "day": 0,
+      "start": 650,
+      "end": 760,
+      "room": "演示场地"
+    },
+    {
+      "id": "A060",
+      "building": "国际关系学院",
+      "title": "区域文化分享",
+      "activity": true,
+      "day": 1,
+      "start": 780,
+      "end": 890,
+      "room": "演示场地"
+    }
+  ]
+}

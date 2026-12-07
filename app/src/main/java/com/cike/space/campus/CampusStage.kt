@@ -1,0 +1,644 @@
+package com.cike.space.campus
+
+import android.os.SystemClock
+import android.util.Log
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import com.cike.space.account.AccountPanel
+import com.cike.space.core.preferences.SpacePreferences
+import com.cike.space.R
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import com.pico.spatial.core.ecs.AttachmentPanelComponent
+import com.pico.spatial.core.ecs.CollisionComponent
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.InteractableComponent
+import com.pico.spatial.core.ecs.ModelComponent
+import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.ecs.ViewCoordinateSpace
+import com.pico.spatial.core.ecs.resource.MeshModel
+import com.pico.spatial.core.ecs.resource.MeshResource
+import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
+import com.pico.spatial.core.ecs.resource.ShapeResource
+import com.pico.spatial.core.ecs.resource.UnlitMaterial
+import com.pico.spatial.core.math.Color4
+import com.pico.spatial.core.math.EulerAngles
+import com.pico.spatial.core.math.Vector3
+import com.pico.spatial.tracking.hmd.HMDTrackingProvider
+import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.foundation.content.SpatialView
+import com.pico.spatial.ui.foundation.content.attachmentPanelComponent
+import com.pico.spatial.ui.foundation.content.panelSize
+import com.pico.spatial.ui.foundation.layout.requiredDepth
+import com.pico.spatial.ui.foundation.layout.zOffset
+import com.pico.spatial.ui.geometry.Offset3D
+import com.pico.spatial.ui.foundation.gesture.data.InteractionKind
+import com.pico.spatial.ui.foundation.gesture.TargetEntity
+import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
+import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
+import com.pico.spatial.ui.foundation.gesture.detectSpatialTransformGesture
+import com.pico.spatial.ui.platform.LengthUnit
+import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.key
+import com.cike.space.core.location.FlatMapPoint
+import com.cike.space.memory.marker.MemoryMapGroup
+import com.cike.space.memory.marker.MemoryMapTransition
+import com.cike.space.memory.marker.MemoryMapThumbnail
+
+private const val TAG = "CikeYanyuan"
+private const val CAMPUS_NAME = "YanyuanTabletop"
+private const val CAMPUS_ASSET = "asset://campus/yanyuan-flat.glb"
+
+@Composable
+fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onAccount: (Boolean) -> Unit, onMemory: () -> Unit,
+    memoryGroups: List<MemoryMapGroup> = emptyList(), memoryTransition: MemoryMapTransition? = null,
+    onMemoryGroup: (MemoryMapGroup) -> Unit = {},
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val lengths = LocalPhysicalLengthConverter.current
+    val campus = remember { TabletopModel() }
+    val preview = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+    // Opt-in developer preview. Keep the 2D production path and existing map coordinates.
+    val v1Preview = remember(context, preview) {
+        preview && context.filesDir.resolve("preview-v1-3d").isFile &&
+            context.assets.list("campus").orEmpty().contains("yanyuan-v1-pico-preview.glb")
+    }
+    val schedule = remember(context, preview) { CampusScheduleSample.load(context, preview) }
+    val timeline = remember { CampusTimeline().apply { if (preview) showPreview(schedule.startDate, schedule.startMinute) } }
+    val counts = schedule.counts(timeline.selected)
+    val preferences = remember(context) { SpacePreferences(context) }
+    val accountOverlay = remember { AccountOverlay() }
+    val scope = rememberCoroutineScope()
+    val gesture = remember { GestureSettle() }
+    val target = remember {
+        TargetEntity.any { it.getName() == CAMPUS_NAME }
+    }
+    val timePanel = attachmentPanelComponent(
+        size = panelSize(1000.dp, 116.dp),
+        alignment = AttachmentPanelComponent.Alignment.CENTER,
+    ) { PicoTheme { TimelinePanel(timeline, schedule) } }
+    val toolbarPanel = attachmentPanelComponent(
+        size = panelSize(1000.dp, 96.dp),
+        alignment = AttachmentPanelComponent.Alignment.CENTER,
+    ) { PicoTheme { BottomActionBar(campus::reset, { onAccount(true) }, preferences.showWeather, memoryMode, onMemory, preferences.showTimeline) } }
+    val accountPanel = attachmentPanelComponent(
+        size = panelSize(510.dp, 600.dp),
+        alignment = AttachmentPanelComponent.Alignment.CENTER,
+    ) { PicoTheme {
+        AccountPanel(preferences, "北京大学 · 燕园", "开发版", { onAccount(false) }) {
+            Image(painterResource(R.drawable.cike_brand_mark), contentDescription = "此课", modifier = Modifier.size(36.dp))
+        }
+    } }
+    val detailsPanel = attachmentPanelComponent(
+        size = panelSize(420.dp, 240.dp),
+        alignment = AttachmentPanelComponent.Alignment.BOTTOM_CENTER,
+    ) {
+        PicoTheme {
+            campus.selectedBuilding?.let { BuildingPanel(it, schedule.active(timeline.selected).filter { row -> row.building == it.name }, schedule.label, preview, campus::dismissBuilding) }
+        }
+    }
+
+    fun metres(delta: Offset3D): Vector3 = with(density) {
+        Vector3(
+            lengths.dpToLength(delta.x.toDp(), LengthUnit.Meters),
+            lengths.dpToLength((-delta.y).toDp(), LengthUnit.Meters),
+            lengths.dpToLength(delta.z.toDp(), LengthUnit.Meters),
+        )
+    }
+
+    DisposableEffect(campus) {
+        onDispose { accountOverlay.detach(); campus.close() }
+    }
+    LaunchedEffect(visible) { campus.setVisible(visible) }
+    LaunchedEffect(memoryTransition) { campus.setMemoryTransition(memoryTransition) }
+    if (visible && memoryMode && campus.markersReady) {
+        memoryGroups.forEach { group ->
+            key(group.key) {
+                val panel = attachmentPanelComponent(size = panelSize(124.dp, 104.dp), alignment = AttachmentPanelComponent.Alignment.CENTER) {
+                    PicoTheme { MemoryMapThumbnail(group) { onMemoryGroup(group) } }
+                }
+                DisposableEffect(campus, group.key, panel) {
+                    val marker = campus.addMemoryMarker(group.point, panel)
+                    onDispose { campus.removeMemoryMarker(marker) }
+                }
+            }
+        }
+    }
+    if (visible && !memoryMode && campus.markersReady) {
+        counts.forEach { count ->
+            key(count.building) {
+                val panel = attachmentPanelComponent(size = panelSize(148.dp, 56.dp), alignment = AttachmentPanelComponent.Alignment.CENTER) {
+                    PicoTheme { BuildingBubble(count, campus.selectedBuilding?.name == count.building) { campus.selectByName(count.building) } }
+                }
+                DisposableEffect(campus, count.building, panel) {
+                    val marker = campus.addScheduleMarker(count, panel, lengths.dpToLength(148.dp, LengthUnit.Meters), lengths.dpToLength(56.dp, LengthUnit.Meters))
+                    onDispose { marker?.let(campus::removeScheduleMarker) }
+                }
+                LaunchedEffect(count) { campus.updateScheduleCount(count) }
+            }
+        }
+    }
+    LaunchedEffect(accountOpen) { accountOverlay.setOpen(accountOpen) }
+    LaunchedEffect(preferences.showTimeline) { campus.setTimelineVisible(preferences.showTimeline) }
+    LaunchedEffect(timeline) {
+        while (isActive) {
+            timeline.refresh()
+            delay(15_000L)
+        }
+    }
+    LaunchedEffect(campus) {
+        val provider = HMDTrackingProvider()
+        try {
+            Log.i(TAG, "Panel head tracking: ${provider.start()}")
+            while (isActive) {
+                provider.latestData?.hmdPose?.position?.let { campus.updateViewer(it); accountOverlay.updateViewer(it) }
+                delay(80L)
+            }
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (failure: Exception) { Log.w(TAG, "Using default viewer position", failure) }
+        finally { provider.stop() }
+    }
+    TablePlacement(campus)
+
+    SpatialView(
+        modifier = Modifier
+            .zOffset { lengths.lengthToDp(-3f, LengthUnit.Meters).toPx() }
+            .requiredSize(
+                width = lengths.lengthToDp(2.5f, LengthUnit.Meters),
+                height = lengths.lengthToDp(2.2f, LengthUnit.Meters),
+            )
+            .requiredDepth(lengths.lengthToDp(6f, LengthUnit.Meters))
+            .pointerInput(campus, density, lengths) {
+                detectSpatialDragGesture(
+                    context = context,
+                    targetedToEntity = target,
+                    onDragEnd = { campus.endGesture("drag") },
+                    onDragCancel = { campus.endGesture("drag cancel") },
+                ) { gesture ->
+                    val delta = metres(gesture.dragAmount)
+                    if (gesture.interactionKind == InteractionKind.Poke) {
+                        campus.move(Vector3.ZERO, yawDelta = delta.x * 160f)
+                    } else {
+                        campus.move(delta)
+                    }
+                }
+            }
+            .pointerInput(campus, density, lengths) {
+                detectSpatialTransformGesture(
+                    context = context,
+                    targetedToEntity = target,
+                ) { input ->
+                    val yaw = input.rotation.toQuaternion().toEulerAngles().yaw
+                    campus.move(metres(input.dragAmount), yawDelta = yaw, scaleRatio = input.scaleValue)
+                    gesture.settle?.cancel()
+                    gesture.settle = scope.launch {
+                        delay(200L)
+                        campus.endGesture("transform")
+                    }
+                }
+            }
+            .pointerInput(campus) {
+                detectSpatialTapGesture(
+                    context = context,
+                    targetedToEntity = target,
+                    onTap = { campus.tap(it.position) },
+                )
+            },
+        initial = { content, _ ->
+            val started = System.nanoTime()
+            try {
+                val map = readCampusMap(context)
+                val model = Entity.loadSuspend(if (v1Preview) "asset://campus/yanyuan-v1-pico-preview.glb" else CAMPUS_ASSET)
+                val stageOrigin = Entity()
+                val root = Entity().apply { setName(CAMPUS_NAME) }
+                campus.bind(stageOrigin)
+                stageOrigin.addChild(root)
+                root.addChild(model)
+                val sortedCount = if (v1Preview) 0 else CampusHudLayer.placeMapBehindUi(model)
+                Log.i(TAG, "HUD render ordering: $sortedCount campus renderables")
+                val boardShape = ShapeResource.createBox(map.size)
+                    .offsetByTranslation(Vector3(0f, map.size.y / 2, 0f))
+                root.components.set(
+                    CollisionComponent(listOf(boardShape), PhysicsMaterialResource()),
+                )
+                root.components.set(InteractableComponent())
+                val timeAnchor = Entity().apply {
+                    setName("CampusTimeline")
+                    components.set(timePanel)
+                }
+                val toolbarAnchor = Entity().apply {
+                    setName("CampusToolbar")
+                    components.set(toolbarPanel)
+                }
+                val detailsAnchor = Entity().apply {
+                    setName("BuildingDetails")
+                    enabled = false
+                    components.set(detailsPanel)
+                }
+                stageOrigin.addChild(createCampusControlDock(timeAnchor, toolbarAnchor, lengths.dpToLength(108.dp, LengthUnit.Meters)))
+                stageOrigin.addChild(detailsAnchor)
+                val accountAnchor = Entity().apply {
+                    setName("CampusAccount")
+                    enabled = false
+                    components.set(accountPanel)
+                }
+                stageOrigin.addChild(accountAnchor)
+                accountOverlay.attach(stageOrigin, accountAnchor)
+                content.addEntity(stageOrigin)
+                campus.attach(root, map, timeAnchor, toolbarAnchor, detailsAnchor) { point ->
+                    val stagePoint = content.convertPosition(
+                        Vector3(point.x, point.y, point.z),
+                        ViewCoordinateSpace.Local,
+                        content.localSpatialCoordinateSpace,
+                    )
+                    root.convertPositionFrom(stagePoint, null)
+                }
+
+                withFrameNanos { }
+                campus.updatePanelFacing()
+                val viewCorner = content.convertPosition(
+                    Vector3.ZERO, ViewCoordinateSpace.Local, content.localSpatialCoordinateSpace,
+                )
+                Log.i(TAG, "Stage view corner=$viewCorner origin=${stageOrigin.convertPositionTo(Vector3.ZERO, null)} " +
+                    "campusLocal=${root.components[TransformComponent::class.java]?.position} " +
+                    "campusWorld=${root.convertPositionTo(Vector3.ZERO, null)} bounds=${root.getVisualBounds(null)}")
+                Log.i(TAG, "${if (v1Preview) "V1 3D preview" else "Flat map"} ready: ${map.size}, importMs=${(System.nanoTime() - started) / 1_000_000}")
+                Log.i(TAG, "Stage controls ready: ${map.buildings.size} buildings, timeline attached")
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                campus.close()
+                Log.e(TAG, "Yanyuan model failed to initialize", failure)
+            }
+        },
+    )
+}
+
+private class GestureSettle(var settle: Job? = null)
+
+internal class TabletopModel {
+    var selectedBuilding by mutableStateOf<CampusBuilding?>(null)
+        private set
+
+    private var stageOrigin: Entity? = null
+    private var visible = true
+    fun setVisible(value: Boolean) {
+        visible = value
+        model?.enabled = value
+        timeAnchor?.enabled = value && timelineVisible
+        toolbarAnchor?.enabled = value
+        detailsAnchor?.enabled = value && selectedBuilding != null
+        memoryMarkers.keys.forEach { it.enabled = value }
+        updateScheduleMarkers()
+    }
+    private var model: Entity? = null
+    private var timeAnchor: Entity? = null
+    private var timelineVisible = true
+    fun setTimelineVisible(value: Boolean) { timelineVisible = value; timeAnchor?.enabled = value && visible }
+    private var detailsAnchor: Entity? = null
+    private var toolbarAnchor: Entity? = null
+    private var map: CampusMap? = null
+    private var mapPoint: ((Offset3D) -> Vector3)? = null
+    var markersReady by mutableStateOf(false)
+        private set
+    private val memoryMarkers = mutableMapOf<Entity, FlatMapPoint>()
+    private data class ScheduleMarker(val building: CampusBuilding, var count: BuildingCounts, val width: Float, val height: Float)
+    private val scheduleMarkers = mutableMapOf<Entity, ScheduleMarker>()
+    private var lastScheduleVisible = -1
+    fun updateScheduleCount(count: BuildingCounts) {
+        val entry = scheduleMarkers.values.firstOrNull { it.building.name == count.building } ?: return
+        if (entry.count != count) { entry.count = count; updateScheduleMarkers() }
+    }
+    fun addScheduleMarker(count: BuildingCounts, panel: AttachmentPanelComponent, width: Float, height: Float): Entity? {
+        val name = count.building
+        val building = map?.buildings?.singleOrNull { it.name == name } ?: return null
+        val origin = stageOrigin ?: return null
+        val marker = Entity().apply { setName("ScheduleBubble:$name"); components.set(panel) }
+        origin.addChild(marker)
+        scheduleMarkers[marker] = ScheduleMarker(building, count, width, height)
+        updateScheduleMarkers()
+        Log.i(TAG, "Preview bubble attached: $name")
+        return marker
+    }
+    fun removeScheduleMarker(marker: Entity) {
+        if (scheduleMarkers.remove(marker) != null) { marker.destroy(true); updateScheduleMarkers() }
+    }
+    private fun updateScheduleMarkers() {
+        val origin = stageOrigin ?: return
+        val root = model ?: return
+        if (scheduleMarkers.isEmpty()) return
+        val centre = root.convertPositionTo(Vector3.ZERO, null) - viewer
+        val bearing = kotlin.math.atan2(centre.x, -centre.z)
+        val offsets = floatArrayOf(0f, .35f, -.35f, .7f, -.7f)
+        fun rect(world: Vector3, width: Float, height: Float): BubbleRect {
+            val d = world - viewer
+            val horizontal = kotlin.math.hypot(d.x, d.z).coerceAtLeast(.05f)
+            val distance = kotlin.math.hypot(horizontal, d.y).coerceAtLeast(.05f)
+            val angle = kotlin.math.atan2(d.x, -d.z) - bearing
+            val x = kotlin.math.atan2(kotlin.math.sin(angle), kotlin.math.cos(angle))
+            val y = -kotlin.math.atan2(d.y, horizontal)
+            val w = kotlin.math.atan2(width * .5f, distance)
+            val h = kotlin.math.atan2(height * .5f, distance)
+            return BubbleRect(x-w, y-h, x+w, y+h)
+        }
+        val positions = scheduleMarkers.mapValues { (_, entry) ->
+            val anchor = root.convertPositionTo(entry.building.anchor, origin)
+            offsets.map { anchor + Vector3(0f, .075f + it * entry.height, 0f) }
+        }
+        val candidates = scheduleMarkers.map { (marker, entry) ->
+            BubbleCandidate(entry.building.name, selectedBuilding?.name == entry.building.name, entry.count.courses + entry.count.activities,
+                positions.getValue(marker).map { rect(origin.convertPositionTo(it, null), entry.width, entry.height) })
+        }
+        val placements = CampusBubbleDensity.place(candidates)
+        for ((marker, entry) in scheduleMarkers) {
+            val slot = placements[entry.building.name]
+            marker.enabled = visible && slot != null
+            if (slot != null) {
+                marker.components[TransformComponent::class.java]?.setPosition(positions.getValue(marker)[slot])
+                marker.faceViewer(viewer)
+            }
+        }
+        if (lastScheduleVisible != placements.size) {
+            lastScheduleVisible = placements.size
+            Log.i(TAG, "Bubble density: ${placements.size}/${scheduleMarkers.size} visible")
+        }
+    }
+    fun selectByName(name: String) {
+        if (!visible || memoryTransition != null) return
+        map?.buildings?.singleOrNull { it.name == name }?.let { selectBuilding(it) }
+    }
+    private var memoryTransition: MemoryMapTransition? = null
+
+    fun addMemoryMarker(point: FlatMapPoint, panel: AttachmentPanelComponent): Entity {
+        val marker = Entity().apply { setName("MemoryMapMarker"); components.set(panel) }
+        stageOrigin?.addChild(marker)
+        memoryMarkers[marker] = point
+        updateMemoryMarkers()
+        return marker
+    }
+    fun removeMemoryMarker(marker: Entity) {
+        if (memoryMarkers.remove(marker) != null) marker.destroy(true)
+    }
+    fun setMemoryTransition(value: MemoryMapTransition?) {
+        memoryTransition = value
+        applyPose()
+    }
+    private fun updateMemoryMarkers() {
+        val origin = stageOrigin ?: return
+        val root = model ?: return
+        for ((marker, point) in memoryMarkers) {
+            val anchor = root.convertPositionTo(Vector3(point.x, footprint.y, point.z), origin)
+            marker.components[TransformComponent::class.java]?.setPosition(anchor + Vector3(0f, .065f, 0f))
+            marker.faceViewer(viewer)
+        }
+    }
+    private var highlight: Entity? = null
+    private val footprint get() = map?.size ?: Vector3.ZERO
+    private var viewer = Vector3(0f, 1.65f, 0f)
+    private var position = defaultPosition
+    private var yaw = 0f
+    private var scale = 1f
+    private var moving = false
+    private var manuallyPlaced = false
+    private var attachedTable: TableSurface? = null
+    private var tables = emptyList<TableSurface>()
+    private var tappedAt: Long? = null
+
+    fun bind(origin: Entity) {
+        stageOrigin = origin
+        origin.enabled = true
+    }
+
+    fun attach(
+        root: Entity,
+        campusMap: CampusMap,
+        time: Entity,
+        toolbar: Entity,
+        details: Entity,
+        toMapPoint: (Offset3D) -> Vector3,
+    ) {
+        model = root
+        map = campusMap
+        mapPoint = toMapPoint
+        timeAnchor = time
+        time.enabled = timelineVisible
+        toolbarAnchor = toolbar
+        detailsAnchor = details
+        highlight = Entity().apply { setName("SelectedBuilding"); root.addChild(this) }
+        reset()
+        setVisible(visible)
+        markersReady = true
+    }
+
+    fun updateTables(surfaces: List<TableSurface>) {
+        tables = surfaces
+        if (model == null || moving || !visible || memoryTransition != null) return
+        val last = attachedTable
+        if (last != null) {
+            val update = tables.find { it.id == last.id }
+            if (update != null) placeOn(update, followCenter = !manuallyPlaced)
+            else attachedTable = null
+        } else if (!manuallyPlaced) {
+            nearestSurface(defaultPosition, 0.9f)?.let { placeOn(it, followCenter = true) }
+        }
+    }
+
+    fun move(delta: Vector3, yawDelta: Float = 0f, scaleRatio: Float = 1f) {
+        if (model == null || !visible || memoryTransition != null) return
+        moving = true
+        manuallyPlaced = true
+        attachedTable = null
+        position = Vector3(
+            (position.x + delta.x).coerceIn(-1.7f, 1.7f),
+            (position.y + delta.y).coerceIn(0.35f, 1.55f),
+            (position.z + delta.z).coerceIn(-3f, -0.55f),
+        )
+        if (yawDelta.isFinite()) yaw = (yaw + yawDelta) % 360f
+        if (scaleRatio.isFinite()) scale = (scale * scaleRatio).coerceIn(0.38f, 1.6f)
+        applyPose()
+    }
+
+    fun endGesture(action: String) {
+        if (!moving) return
+        moving = false
+        nearestSurface(position, 0.3f)?.let { placeOn(it, followCenter = false) }
+        Log.i(TAG, "$action completed: position=$position yaw=$yaw scale=$scale")
+    }
+
+    fun tap(position: Offset3D) {
+        if (!visible || memoryTransition != null) return
+        val point = mapPoint?.invoke(position) ?: return
+        val building = map?.pick(point)
+        if (building != null) {
+            selectBuilding(building)
+            return
+        }
+        dismissBuilding()
+        val now = SystemClock.uptimeMillis()
+        val previous = tappedAt
+        tappedAt = now
+        Log.i(TAG, "Map tapped at $point")
+        if (previous != null && now - previous <= 380L) {
+            tappedAt = null
+            reset()
+        }
+    }
+
+    private fun selectBuilding(building: CampusBuilding) {
+            tappedAt = null
+            if (building === selectedBuilding) return
+            highlight?.let { entity ->
+                entity.components.remove(ModelComponent::class.java)
+                // The SDK releases these resources when their owning ModelComponent is removed.
+                val mesh = MeshResource.createWithMeshModel(
+                    MeshModel(building.outline, building.triangles),
+                    name = "Campus selection ${building.name}",
+                )
+                val material = UnlitMaterial.create().apply {
+                    setBaseColor(Color4(0.545f, 0.145f, 0.20f, 1f))
+                }
+                entity.components.set(ModelComponent(mesh, material))
+                CampusHudLayer.placeMapBehindUi(entity)
+            }
+            selectedBuilding = building
+            updatePanels()
+            detailsAnchor?.enabled = true
+            Log.i(TAG, "Building selected: ${building.name}")
+    }
+
+    fun dismissBuilding() {
+        if (selectedBuilding == null) return
+        selectedBuilding = null
+        detailsAnchor?.enabled = false
+        highlight?.components?.remove(ModelComponent::class.java)
+        updateScheduleMarkers()
+        Log.i(TAG, "Building details closed")
+    }
+
+    fun reset() {
+        moving = false
+        manuallyPlaced = false
+        attachedTable = null
+        position = defaultPosition
+        yaw = 0f
+        scale = 1f
+        nearestSurface(defaultPosition, 0.9f)?.let { placeOn(it, followCenter = true) }
+        applyPose()
+        Log.i(TAG, "Reset: position=$position yaw=$yaw scale=$scale")
+    }
+
+    private fun nearestSurface(near: Vector3, maxDistance: Float): TableSurface? {
+        return tables.map { table ->
+            val center = table.center
+            val dx = center.x - near.x
+            val dy = center.y - near.y
+            val dz = center.z - near.z
+            table to dx * dx + dy * dy + dz * dz
+        }.filter { (_, distance) -> distance <= maxDistance * maxDistance }
+            .minByOrNull { (_, distance) -> distance }?.first
+    }
+
+    private fun placeOn(table: TableSurface, followCenter: Boolean) {
+        val center = table.center
+        val room = table.shortSide
+        val diameter = kotlin.math.hypot(footprint.x, footprint.z)
+        if (diameter <= 0f || room < diameter * 0.38f) return
+        // A circle enclosing the model keeps the footprint on the surface at any yaw.
+        scale = scale.coerceAtMost(0.95f * room / diameter)
+        val margin = (room - scale * diameter) * 0.5f
+        position = if (followCenter) center else Vector3(
+            position.x.coerceIn(center.x - margin, center.x + margin),
+            center.y,
+            position.z.coerceIn(center.z - margin, center.z + margin),
+        )
+        attachedTable = table
+        applyPose()
+    }
+
+    private fun applyPose() {
+        val origin = stageOrigin ?: return
+        val transition = memoryTransition
+        val progress = transition?.progress?.coerceIn(0f, 1f) ?: 0f
+        val renderScale = scale * (1f + progress * .8f)
+        val angle = Math.toRadians(yaw.toDouble())
+        val dx = transition?.point?.x ?: 0f
+        val dz = transition?.point?.z ?: 0f
+        val shift = renderScale - scale
+        val renderPosition = position - Vector3((dx * kotlin.math.cos(angle) + dz * kotlin.math.sin(angle)).toFloat() * shift, 0f, (-dx * kotlin.math.sin(angle) + dz * kotlin.math.cos(angle)).toFloat() * shift)
+        val localPosition = origin.convertPositionFrom(renderPosition, null)
+        model?.components?.get(TransformComponent::class.java)?.apply {
+            setPosition(localPosition)
+            setEulerAngles(EulerAngles(0f, yaw, 0f))
+            setScaleVector(Vector3(renderScale, renderScale, renderScale))
+        }
+        updatePanels()
+    }
+
+    fun updateViewer(newPosition: Vector3) {
+        if (!newPosition.x.isFinite() || !newPosition.y.isFinite() || !newPosition.z.isFinite()) return
+        val d = newPosition - viewer
+        if (d.x*d.x + d.y*d.y + d.z*d.z < 0.0001f) return
+        viewer = newPosition
+        updatePanelFacing()
+    }
+
+    fun updatePanelFacing() {
+        if (stageOrigin == null) return
+        if (selectedBuilding != null) detailsAnchor?.faceViewer(viewer)
+        memoryMarkers.keys.forEach { it.faceViewer(viewer) }
+        updateScheduleMarkers()
+    }
+
+    private fun updatePanels() {
+        val origin = stageOrigin ?: return
+        val root = model ?: return
+        selectedBuilding?.let { building ->
+            val anchor = root.convertPositionTo(building.anchor, origin)
+            detailsAnchor?.components?.get(TransformComponent::class.java)?.setPosition(
+                anchor + Vector3(0f, 0.135f, 0f),
+            )
+        }
+        updateMemoryMarkers()
+        updatePanelFacing()
+    }
+
+    fun close() {
+        markersReady = false
+        memoryMarkers.clear()
+        scheduleMarkers.clear()
+        highlight = null
+        selectedBuilding = null
+        map = null
+        mapPoint = null
+        timeAnchor = null
+        toolbarAnchor = null
+        detailsAnchor = null
+        model = null
+        stageOrigin?.destroy(true)
+        stageOrigin = null
+    }
+
+    private companion object {
+        val defaultPosition = Vector3(0f, 1.05f, -1.85f)
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "campusId": "pku",
+  "campusName": "燕园",
+  "arrivalBounds": [
+    116.29839,
+    39.98518,
+    116.30959,
+    39.99824
+  ],
+  "boardDepth": 1.15,
+  "usefulDepth": 1.03,
+  "source": "Derived from the Cike Yanyuan campus map bounds; see the project asset documentation."
+}

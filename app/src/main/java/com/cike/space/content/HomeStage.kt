@@ -1,29 +1,50 @@
 package com.cike.space.content
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.pico.spatial.core.ecs.Entity
-import com.pico.spatial.core.ecs.TransformComponent
-import com.pico.spatial.core.math.EulerAngles
-import com.pico.spatial.core.math.Vector3
-import com.cike.space.R
-import com.pico.spatial.ui.design.PicoTheme
-import com.pico.spatial.ui.design.Text
-import com.pico.spatial.ui.foundation.content.SpatialView
-import com.pico.spatial.ui.foundation.material.backgroundMaterial
-import com.pico.spatial.ui.platform.Material
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.cike.space.campus.readFlatCampusProjection
+import com.cike.space.memory.marker.MemoryMapRequest
+import com.cike.space.memory.marker.MemoryMapTransition
+import com.cike.space.memory.marker.memoryMapGroups
+import com.cike.space.memory.repository.MemoryRecord
+import com.cike.space.campus.CampusStage
+import com.cike.space.memory.scene.MemoryStage
 
+/** Single Stage: campus stays mounted while the original-photo scene is active. */
 @Composable
 fun HomeStage() {
-    // Add your own Spatial content here
-
+    var memoryInitialized by remember { mutableStateOf(false) }
+    var galleryOpen by remember { mutableStateOf(false) }
+    var immersive by remember { mutableStateOf(false) }
+    var accountOpen by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val projection = remember(context) { runCatching { readFlatCampusProjection(context) }.getOrNull() }
+    var records by remember { mutableStateOf(emptyList<MemoryRecord>()) }
+    var mapRequest by remember { mutableStateOf<MemoryMapRequest?>(null) }
+    var mapTransition by remember { mutableStateOf<MemoryMapTransition?>(null) }
+    val groups = remember(records, projection) { projection?.let { memoryMapGroups(records, it) }.orEmpty() }
+    CampusStage(visible = !immersive, memoryMode = galleryOpen, accountOpen = accountOpen,
+        memoryGroups = groups, memoryTransition = mapTransition,
+        onMemoryGroup = { group -> mapRequest = MemoryMapRequest(group.records.map { it.id }, System.nanoTime()) }, onAccount = { accountOpen = it }, onMemory = {
+        accountOpen = false
+        memoryInitialized = true
+        galleryOpen = !galleryOpen
+    })
+    if (memoryInitialized) {
+        MemoryStage(
+            embedded = true,
+            galleryRequested = galleryOpen,
+            onGalleryClosed = { galleryOpen = false },
+            onImmersiveChanged = { active -> immersive = active; if (active) galleryOpen = false; accountOpen = false },
+            onAccount = { accountOpen = true },
+            projection = projection,
+            mapRequest = mapRequest,
+            onRecordsChanged = { records = it },
+            onMapTransition = { mapTransition = it },
+        )
+    }
 }

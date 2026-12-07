@@ -1,0 +1,15 @@
+# Third-party notices
+
+## OpenStreetMap
+
+© OpenStreetMap contributors. Data: ODbL 1.0 (https://www.openstreetmap.org/copyright). The runtime building hit geometry is a transformed database; the rendered flat GLB uses a raster texture. The exact decoded basemap used to generate it is included under `data/odbl/yanyuan/`. The map generator includes attribution on the texture. The app also exposes map attribution in Account / About. The source has 819 features, including 7 buildings flagged B-traced by the original map pipeline; precise upstream provenance of those refinements must be reviewed separately before public distribution. No raw aerial imagery or original private photo corpus is included.
+
+## PICO
+
+PICO Spatial SDK 6.3.4 is resolved from the configured Maven repository, not vendored. The SDK and tools are subject to PICO's own terms. The [official Spatial SDK samples](https://github.com/Pico-Developer/PICO-Spatial-SDK-Samples) state Apache-2.0 for sample code and CC BY 4.0 for assets unless otherwise stated. That statement is not evidence that the initial CLI/plugin-generated template assets here are identical to the public samples.
+
+Unresolved template assets already present in the original private repository history: `box.usdz` (removed from the current app), `ic_launcher_foreground.png`, `icon_3d_layer_0.png`, `icon_3d_layer_1.png`, `icon_3d_sdf_0.png`, `icon_3d_sdf_1.png`, `ic_spatial_launcher.png`. A comparison against six official public sample repositories did not find matching Git blob hashes. They remain excluded from the Cike license grant; their redistribution terms must be verified or the files replaced and history handled before public visibility. Starter template boilerplate also retains its original rights.
+
+## Dependencies
+
+AndroidX, Kotlin, Gradle and other build/runtime dependencies retain their upstream licenses. They are resolved through Gradle rather than republished as SDK binaries in this repository. The Gradle Wrapper is part of the standard Gradle distribution (Apache-2.0). The optional map generator uses Pillow, NumPy and mapbox-earcut; install their dependencies separately.

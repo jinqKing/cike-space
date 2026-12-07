@@ -1,4 +1,12 @@
 <resources>
     <string name="app_name">CikeSpace</string>
     <string name="hello">Hello, Spatial SDK！</string>
+    <string name="memory_title">个人记忆</string>
+    <string name="memory_count">已保存 %1$d 条本地记忆</string>
+    <string name="memory_import_action">导入照片</string>
+    <string name="memory_importing">正在导入</string>
+    <string name="memory_import_result">已导入 %1$d 张，%2$d 个文件未导入。</string>
+    <string name="memory_read_failed">无法读取本地记忆。</string>
+    <string name="memory_import_failed">导入未完成，请重试。</string>
+    <string name="memory_picker_unavailable">设备上的文件选择器不可用。</string>
 </resources>

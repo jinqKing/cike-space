@@ -1,0 +1,29 @@
+{
+  "arrivalBounds": [
+    116.29839,
+    39.98518,
+    116.30959,
+    39.99824
+  ],
+  "palette": {
+    "building": "#d7d1c5",
+    "teaching": "#c9b792",
+    "college_department": "#c9b792",
+    "research_lab": "#c6c9b7",
+    "library": "#c7c0da",
+    "auditorium": "#cbb7bd",
+    "culture_venue": "#c7c0da",
+    "sports": "#b8c9a4",
+    "dining": "#d7b69a",
+    "dormitory": "#d7c8bc",
+    "residential_guest": "#d7c8bc",
+    "medical": "#d8b7b5",
+    "health_service": "#d8b7b5",
+    "administration": "#cbd1d5",
+    "service": "#d4d6d3",
+    "outline": "#827a6d",
+    "road": "#c8c0b4",
+    "water": "#b8dbea",
+    "greenery": "#d9e2cb"
+  }
+}
