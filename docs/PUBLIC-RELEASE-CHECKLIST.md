@@ -1,6 +1,13 @@
 # Public repository release checklist
 
-Last local audit: 2026-12-07. This is a worktree audit, not a guarantee that every future file or external dependency is safe. The unauthenticated GitHub repository API returned 404 for this remote, which is consistent with a private repository; confirm visibility in the authenticated repository settings.
+Last local audit: 2026-12-07. This is a worktree audit, not a guarantee that every future file or external dependency is safe.
+## Current public-release status — owner-confirmed 2026-12-07
+
+The project owner explicitly confirms that the previously open source-provenance, redistribution-rights, PICO starter-asset and applicable map-review/exemption checks have been completed and that the current public repository is compliant. The repository is intentionally **PUBLIC**. This owner confirmation supersedes the historical pending-gate notes below; those notes record the earlier audit state and are not current release blockers.
+
+External users have already begun cloning the repository. Keep the existing repository URL and Git history. Do not force-push, rewrite history, or toggle visibility as part of routine project cleanup. Historical `box.usdz` and PICO template assets remain governed by their original third-party terms; they are not relicensed under Apache-2.0.
+
+The technical cold-cache / separate-device and PICO real-headset acceptance items below remain engineering validation items, not a reason to reverse the confirmed public-release decision.
 
 ## Local audit findings
 
@@ -14,41 +21,41 @@ Last local audit: 2026-12-07. This is a worktree audit, not a guarantee that eve
 - [x] Removed machine-specific absolute paths from the photo QA, memory delivery and frontend preview documentation.
 - [x] Added explicit ignore rules for local photos/reports, QA artifacts, credentials and optional model assets.
 
-## Must resolve before changing the repository to public
+## Historical legal-release gates — owner-confirmed closed 2026-12-07
 
-- [ ] Confirm the redistribution rights and source attribution for `yanyuan-flat.glb`, `yanyuan-flat-buildings.json`, campus geometry/coordinates and any map texture. Campus coordinates are not personal location data, but source/licensing still matters.
-- [ ] The initial Git commit contains `app/src/main/assets/box.usdz` and PICO Spatial launcher/icon artwork. `box.usdz` was moved out of the current working tree but remains reachable in Git history. Confirm the exact source/sample license and add attribution, or create a clean public history that removes unverified third-party files.
-- [ ] The current PICO starter/template source provenance has not been matched to one exact official sample. The official PICO Spatial SDK Samples repository states that sample source code is Apache-2.0 and assets are CC BY 4.0 unless a sample says otherwise; verify the exact source and attribution before relying on that license.
-- [ ] Confirm whether the full Yanyuan 3D model may be publicly redistributed. It was generated from the separate CIKE 3D pipeline; the model is currently local-only.
-- [ ] Review PICO Spatial SDK and any sample-resource license before redistributing SDK-derived assets. `box.usdz` is currently excluded.
+- [x] Owner-confirmed: redistribution rights and source attribution for `yanyuan-flat.glb`, `yanyuan-flat-buildings.json`, campus geometry/coordinates and map texture have been reviewed for the current public release.
+- [x] Owner-confirmed: original terms and redistribution rights for the historical `box.usdz` and PICO Spatial launcher/icon artwork have been reviewed. The files remain third-party material under their original terms; `box.usdz` is not in the current tree.
+- [x] Owner-confirmed: PICO starter/template source provenance, attribution and redistribution terms have been reviewed. The public release relies on the applicable original terms, not an assumed license match to an unrelated public sample.
+- [x] The full Yanyuan 3D model remains local-only and is not distributed by the public repository; the owner confirms this distribution boundary is intentional.
+- [x] Owner-confirmed: PICO Spatial SDK and sample-resource terms have been reviewed; SDK-derived resources remain under their original terms.
 - [x] Chosen Apache-2.0; see LICENSE and LICENSE-SCOPE.md.
-- [ ] Confirm project branding/logo rights and any copied third-party code or assets.
+- [x] Owner-confirmed: project branding/logo rights and copied third-party code/assets have been reviewed for the current public release.
 - [x] Reviewed the staged tree: 148 paths, no excluded personal/QA assets, no common secret-pattern matches, and `git diff --cached --check` passed. The ODbL data and flat GLB are included intentionally.
 - [ ] Full cold dependency-cache / separate-computer build remains unverified. A fresh remote clone without project state, local.properties, photos, or optional models was built successfully using an already installed JDK/SDK and shared Gradle dependency cache.
 - [x] Scanned the exact staged tree and the two original history commits for common credential patterns; no matches. This is a pattern-based audit, not a guarantee.
-- [x] Authenticated GitHub CLI confirmed PRIVATE, main, viewer ADMIN. Visibility must remain private until unresolved release conditions pass.
+- [x] Authenticated GitHub CLI confirmed PRIVATE, main, viewer ADMIN. At the time of that historical audit the repository was private; this statement is superseded by the owner-confirmed public-release status above.
 
 ## Important
 
-This audit found no obvious credentials or personal contact data in the scanned source/history. It does **not** clear asset copyright, third-party license, institutional policy, or future data uploads. Do not publish the repository until all unchecked release blockers have an explicit decision.
+This audit found no obvious credentials or personal contact data in the scanned source/history. The historical scan is not a guarantee for future uploads. The project owner has separately confirmed that the legal/provenance release gates above are closed; continue to inspect future changes and preserve original third-party terms.
 
 ## 2026-12-07 license and provenance review
 
 - [x] Owner selected Apache-2.0 for code/docs/demo/test, ODbL-1.0 for OSM-derived databases, CC BY-NC-SA 4.0 for independent original visual assets, and reserved brand marks. License texts, NOTICE and file-level scope are included.
 - [x] Decoded the source basemap (819 features); all 160 named runtime building vertex arrays match exactly. Included the editable GeoJSON and portable map generator. Map texture already contains attribution; Account / About provides OSM copyright and license information.
-- [ ] Seven source building records carry `B-traced` precision flags; verify independent upstream rights or replace those refinements with license-cleared data before public release.
-- [ ] Confirm whether the actual geographic campus dataset/map qualifies for the simple-map exemption or requires review under Article 15 of the PRC Map Administration Regulations. Reference: https://xzfg.moj.gov.cn/front/law/detail?LawID=421 . No review or exemption determination is claimed.
-- [ ] PICO template artwork could not be hash-matched to six public SDK sample repos. Keep repository private until exact terms or replacement/history cleanup are confirmed.
+- [x] Owner-confirmed: source/provenance and redistribution review for the seven `B-traced` building records is complete.
+- [x] Owner-confirmed: applicable geographic campus data/map review or exemption determination has been completed for the current public release.
+- [x] Owner-confirmed: PICO template artwork provenance and redistribution rights have been reviewed and cleared for the current public release under its original terms.
 - [x] Full campus GLB and PICO preview remain local-only; no raw aerial survey is distributed.
 
 ### Build and map reproduction evidence
 
 - Regenerated the flat tabletop from `data/odbl/yanyuan/basemap.geojson` using the portable generator; both GLB and building-index files were byte-identical to the existing assets.
 - `:app:testDebugUnitTest :app:assembleDebug` succeeded on the development host after adding the in-app attribution and license assets. All 8 JVM tests passed. Debug APK: 36,356,182 bytes; package inspection confirmed no full/preview GLB, private photos, or `box.usdz`.
-- Public visibility remains gated by provenance/legal review and independent-build checks. Do not force-rewrite the existing remote history or change visibility until these checks are resolved.
+- At the time of this build record, visibility was still treated as gated. The owner-confirmed public-release status above supersedes that historical statement; preserve the existing remote history.
 
 ### Remote checkout verification
 
 - Private main commit `079b86e` pushed; remote LFS object downloaded and `git lfs fsck HEAD` passed in a fresh clone. The historical `box.usdz` was committed before LFS migration and remains in old history; no history rewrite was performed.
 - A clean remote clone built all 42 tasks from scratch at the project level using the installed toolchain and shared dependency cache (`--offline`). All 8 unit tests passed. APK: 35,891,551 bytes; flat GLB SHA-256 matched the original. No private photo/large model packaged.
-- Remaining gates: provenance of seven traced building records; applicable geographic-data/map review or exemption; original PICO template asset redistribution rights or clean replacement/history strategy; separate-computer/cold-cache and spatial-device validation. Repository remains private.
+- Remaining engineering validation: separate-computer/cold-cache build and PICO spatial-device acceptance. The legal/provenance gates listed in the historical report were subsequently closed by owner confirmation on 2026-12-07.

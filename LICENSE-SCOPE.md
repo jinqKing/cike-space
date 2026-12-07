@@ -5,12 +5,13 @@ Copyright 2026 Cike Space Contributors, for original material to the extent of t
 | Path / material | License / status |
 |---|---|
 | Original code in `app/src/`, `tools/`, `scripts/`, original docs and `app/src/debug/assets/campus/demo-schedule.json` | Apache-2.0, excluding listed assets |
+| `.agents/skills/**` | Apache-2.0 as declared in each of the 18 PICO Spatial Skill `SKILL.md` files; references retain their included notices |
 | `data/odbl/yanyuan/basemap.geojson` and `app/src/main/assets/campus/yanyuan-flat-buildings.json` | ODbL-1.0, including Cike's authorized database refinements. © OpenStreetMap contributors. No NC restriction. |
 | Geographic frame in `data/odbl/yanyuan/render-config.json` and `app/src/main/assets/campus/yanyuan-flat-frame.json` | ODbL-1.0 to the extent derived from map data; original palette/rendering settings are Apache-2.0 |
 | `app/src/main/assets/campus/yanyuan-flat.glb` | CC-BY-NC-SA-4.0 **only for the original visual design/produced work**; underlying map data remains ODbL-1.0 and is available in `data/odbl/yanyuan/`. Extracted OSM data is not subject to NC. |
 | Independently authored 3D models, once individually cleared and released | CC-BY-NC-SA-4.0 for original separable artwork; ODbL continues to apply to any covered map database. Current full and preview models are local-only and not licensed for redistribution by this document. |
 | `app/src/main/res/drawable/cike_brand_mark.xml`, `docs/frontend-preview/brand-mark.svg`, Cike logos/brand identity | All rights reserved; no trademark permission. |
-| Existing PICO template launcher artwork, starter sample assets, SDK and other third-party material | Original third-party terms only. See THIRD_PARTY_NOTICES.md; unresolved source assets remain a release blocker. |
+| Existing PICO template launcher artwork, starter sample assets, SDK and other third-party material | Original third-party terms only; the project owner confirmed the current public-release provenance and redistribution review is complete. See THIRD_PARTY_NOTICES.md. Cike does not relicense these assets under Apache-2.0. |
 | `qa-photo/`, `qa-artifacts/`, original survey and private user content | Not publicly distributed or licensed here; only original instructions/templates in these folders are Apache-2.0. |
 
 The ODbL data is provided in editable machine-readable form, with the map generator and source attribution. See `data/odbl/yanyuan/README.md`. Rights in independently created original map artwork are separate from the underlying database. This document does not waive applicable map publication, data protection or survey restrictions.

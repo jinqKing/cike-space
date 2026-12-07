@@ -127,7 +127,7 @@ cike-space/
 └── tools/                 # 地图和模型处理工具
 ```
 
-进一步阅读：[总体架构](docs/ARCHITECTURE-v1.md) · [数据与资产规范](docs/DATA-LAYOUT.md) · [回忆设计](docs/MEMORY-SPEC.md)
+进一步阅读：[总体架构](docs/ARCHITECTURE-v1.md) · [数据与资产规范](docs/DATA-LAYOUT.md) · [回忆设计](docs/MEMORY-SPEC.md) · [PICO Space Program 2026 项目档案](docs/competition/pico-space-program-2026/README.md) · [旧燕园沙盘原型记录](docs/archive/yanyuan-sandbox/README.md)
 
 ## 相关项目 · Related Projects
 
@@ -152,6 +152,6 @@ cike-space/
 - 经确认可独立授权且明确列出的原创地图视觉作品及 3D 模型：[CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)。该授权不限制底层 ODbL 数据；当前完整 3D 模型和 PICO 预览模型不在默认分发范围内。
 - 此课品牌标识保留权利；第三方资产遵循原许可。
 
-具体文件级范围见 [授权范围](LICENSE-SCOPE.md)、[NOTICE](NOTICE) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。仓库暂保持私有，公开分发须完成[发布检查](docs/PUBLIC-RELEASE-CHECKLIST.md)。
+具体文件级范围见 [授权范围](LICENSE-SCOPE.md)、[NOTICE](NOTICE) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。仓库当前为公开仓库；项目负责人已确认此前的来源授权、第三方素材与地图合规审查完成。后续变更仍须遵守[发布检查](docs/PUBLIC-RELEASE-CHECKLIST.md)和文件级授权范围。
 
 此课 Space 是独立开发项目，并非北京大学、PICO 或其他机构的官方应用。

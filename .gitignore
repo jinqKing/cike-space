@@ -64,3 +64,6 @@ local.properties
 !/assets/debug/campus/README.md
 /assets/vendor-unreviewed/*
 !/assets/vendor-unreviewed/README.md
+
+# Host-specific PICO CLI setup; Skills themselves are project-managed
+.agents/local/

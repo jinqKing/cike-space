@@ -5,11 +5,13 @@ Everything needed for this project lives under the repository root. Files are se
 | Path | Purpose | Git policy |
 |---|---|---|
 | `app/src/main/` | Production Kotlin code, small required assets and app resources | Commit |
+| `.agents/skills/` | Project-local PICO Spatial development guidance (18 Skills) | Commit; each Skill declares Apache-2.0 |
+| `.agents/local/` | Host-specific PICO CLI agent instructions/configuration | Local-only; ignored |
 | `app/src/debug/` | Synthetic demo data and debug-only resources | Commit only synthetic/non-sensitive fixtures |
 | `app/src/test/` | JVM unit tests | Commit |
 | `app/src/androidTest/` | Device/instrumentation tests | Commit test code, never original personal photos |
 | `assets/debug/campus/` | Optional large local 3D campus models and build metadata | Local-only; ignored |
-| `assets/vendor-unreviewed/` | Unused third-party/sample assets awaiting license review | Local-only; ignored |
+| `assets/vendor-unreviewed/` | Unused third-party/sample assets retained locally and excluded from Git | Local-only; ignored |
 | `qa-photo/samples/` | Local original photo samples for EXIF regression | Local-only; ignored |
 | `qa-photo/reports/` | Local photo QA reports | Local-only; ignored |
 | `qa-artifacts/` | Screenshots, recordings and temporary QA reports | Local-only; ignored |
