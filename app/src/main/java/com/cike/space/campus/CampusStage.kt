@@ -9,6 +9,11 @@ import com.cike.space.account.AccountPanel
 import com.cike.space.core.preferences.SpacePreferences
 import com.cike.space.R
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import com.pico.spatial.ui.design.windows.Toolbar
+import com.pico.spatial.ui.design.windows.ToolbarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -72,11 +77,12 @@ private const val CAMPUS_ASSET = "asset://campus/yanyuan-flat.glb"
 fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onAccount: (Boolean) -> Unit, onMemory: () -> Unit,
     memoryGroups: List<MemoryMapGroup> = emptyList(), memoryTransition: MemoryMapTransition? = null,
     onMemoryGroup: (MemoryMapGroup) -> Unit = {},
+    volumetric: Boolean = false,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val lengths = LocalPhysicalLengthConverter.current
-    val campus = remember { TabletopModel() }
+    val campus = remember(volumetric) { TabletopModel(volumetric) }
     val preview = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
     // Opt-in developer preview. Keep the 2D production path and existing map coordinates.
     val v1Preview = remember(context, preview) {
@@ -87,7 +93,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     val timeline = remember { CampusTimeline().apply { if (preview) showPreview(schedule.startDate, schedule.startMinute) } }
     val counts = schedule.counts(timeline.selected)
     val preferences = remember(context) { SpacePreferences(context) }
-    val accountOverlay = remember { AccountOverlay() }
+    val accountOverlay = remember(volumetric) { AccountOverlay(volumetric) }
     val scope = rememberCoroutineScope()
     val gesture = remember { GestureSettle() }
     val target = remember {
@@ -178,16 +184,33 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         catch (failure: Exception) { Log.w(TAG, "Using default viewer position", failure) }
         finally { provider.stop() }
     }
-    TablePlacement(campus)
-
-    SpatialView(
-        modifier = Modifier
-            .zOffset { lengths.lengthToDp(-3f, LengthUnit.Meters).toPx() }
+    if (!volumetric) TablePlacement(campus)
+    if (volumetric && visible) {
+        Toolbar(contentConfiguration = ToolbarDefaults.contentConfiguration()) {
+            Column {
+                if (preferences.showTimeline) {
+                    Box(Modifier.size(1000.dp, 116.dp)) { TimelinePanel(timeline, schedule) }
+                }
+                Box(Modifier.size(1000.dp, 96.dp)) {
+                    BottomActionBar(campus::reset, { onAccount(true) }, preferences.showWeather,
+                        memoryMode, onMemory, preferences.showTimeline, memoryAvailable = false)
+                }
+            }
+        }
+    }
+    val sceneModifier = if (volumetric) {
+        Modifier.fillMaxSize().requiredDepth(lengths.lengthToDp(1.65f, LengthUnit.Meters))
+    } else {
+        Modifier.zOffset { lengths.lengthToDp(-3f, LengthUnit.Meters).toPx() }
             .requiredSize(
                 width = lengths.lengthToDp(2.5f, LengthUnit.Meters),
                 height = lengths.lengthToDp(2.2f, LengthUnit.Meters),
             )
             .requiredDepth(lengths.lengthToDp(6f, LengthUnit.Meters))
+    }
+
+    SpatialView(
+        modifier = sceneModifier
             .pointerInput(campus, density, lengths) {
                 detectSpatialDragGesture(
                     context = context,
@@ -255,7 +278,15 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     enabled = false
                     components.set(detailsPanel)
                 }
-                stageOrigin.addChild(createCampusControlDock(timeAnchor, toolbarAnchor, lengths.dpToLength(108.dp, LengthUnit.Meters)))
+                if (!volumetric) {
+                    stageOrigin.addChild(createCampusControlDock(timeAnchor, toolbarAnchor, lengths.dpToLength(108.dp, LengthUnit.Meters)))
+                } else {
+                    // The native Toolbar owns window-relative placement.
+                    stageOrigin.addChild(timeAnchor)
+                    stageOrigin.addChild(toolbarAnchor)
+                    timeAnchor.components.remove(AttachmentPanelComponent::class.java)
+                    toolbarAnchor.components.remove(AttachmentPanelComponent::class.java)
+                }
                 stageOrigin.addChild(detailsAnchor)
                 val accountAnchor = Entity().apply {
                     setName("CampusAccount")
@@ -296,7 +327,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
 
 private class GestureSettle(var settle: Job? = null)
 
-internal class TabletopModel {
+internal class TabletopModel(private val volumetric: Boolean = false) {
     var selectedBuilding by mutableStateOf<CampusBuilding?>(null)
         private set
 
@@ -415,9 +446,11 @@ internal class TabletopModel {
     private var highlight: Entity? = null
     private val footprint get() = map?.size ?: Vector3.ZERO
     private var viewer = Vector3(0f, 1.65f, 0f)
-    private var position = defaultPosition
+    private val initialPosition get() = if (volumetric) Vector3(0f, -0.28f, 0f) else defaultPosition
+    private val initialScale get() = if (volumetric) 0.75f else 1f
+    private var position = initialPosition
     private var yaw = 0f
-    private var scale = 1f
+    private var scale = initialScale
     private var moving = false
     private var manuallyPlaced = false
     private var attachedTable: TableSurface? = null
@@ -427,6 +460,7 @@ internal class TabletopModel {
     fun bind(origin: Entity) {
         stageOrigin = origin
         origin.enabled = true
+        if (volumetric) viewer = origin.convertPositionTo(Vector3(0f, 0.25f, 2f), null)
     }
 
     fun attach(
@@ -468,13 +502,16 @@ internal class TabletopModel {
         moving = true
         manuallyPlaced = true
         attachedTable = null
-        position = Vector3(
-            (position.x + delta.x).coerceIn(-1.7f, 1.7f),
-            (position.y + delta.y).coerceIn(0.35f, 1.55f),
-            (position.z + delta.z).coerceIn(-3f, -0.55f),
-        )
+        position = if (volumetric) {
+            Vector3((position.x + delta.x).coerceIn(-0.1f, 0.1f), initialPosition.y,
+                (position.z + delta.z).coerceIn(-0.1f, 0.1f))
+        } else {
+            Vector3((position.x + delta.x).coerceIn(-1.7f, 1.7f),
+                (position.y + delta.y).coerceIn(0.35f, 1.55f),
+                (position.z + delta.z).coerceIn(-3f, -0.55f))
+        }
         if (yawDelta.isFinite()) yaw = (yaw + yawDelta) % 360f
-        if (scaleRatio.isFinite()) scale = (scale * scaleRatio).coerceIn(0.38f, 1.6f)
+        if (scaleRatio.isFinite()) scale = (scale * scaleRatio).coerceIn(0.38f, if (volumetric) 0.9f else 1.6f)
         applyPose()
     }
 
@@ -539,9 +576,9 @@ internal class TabletopModel {
         moving = false
         manuallyPlaced = false
         attachedTable = null
-        position = defaultPosition
+        position = initialPosition
         yaw = 0f
-        scale = 1f
+        scale = initialScale
         nearestSurface(defaultPosition, 0.9f)?.let { placeOn(it, followCenter = true) }
         applyPose()
         Log.i(TAG, "Reset: position=$position yaw=$yaw scale=$scale")
@@ -585,7 +622,7 @@ internal class TabletopModel {
         val dz = transition?.point?.z ?: 0f
         val shift = renderScale - scale
         val renderPosition = position - Vector3((dx * kotlin.math.cos(angle) + dz * kotlin.math.sin(angle)).toFloat() * shift, 0f, (-dx * kotlin.math.sin(angle) + dz * kotlin.math.cos(angle)).toFloat() * shift)
-        val localPosition = origin.convertPositionFrom(renderPosition, null)
+        val localPosition = if (volumetric) renderPosition else origin.convertPositionFrom(renderPosition, null)
         model?.components?.get(TransformComponent::class.java)?.apply {
             setPosition(localPosition)
             setEulerAngles(EulerAngles(0f, yaw, 0f))

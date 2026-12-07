@@ -5,7 +5,7 @@ import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.Vector3
 
 /** Owns the independent account overlay, not any campus or authentication state. */
-internal class AccountOverlay {
+internal class AccountOverlay(private val volumetric: Boolean = false) {
     private var origin: Entity? = null
     private var anchor: Entity? = null
     private var viewer = Vector3(0f, 1.65f, 0f)
@@ -20,7 +20,7 @@ internal class AccountOverlay {
         val panel = anchor ?: return
         val root = origin ?: return
         panel.components[TransformComponent::class.java]?.setPosition(
-            root.convertPositionFrom(viewer + Vector3(0f, -0.15f, -1.55f), null)
+            if (volumetric) Vector3(0f, 0.05f, 0.45f) else root.convertPositionFrom(viewer + Vector3(0f, -0.15f, -1.55f), null)
         )
         panel.enabled = true
         panel.faceViewer(viewer)

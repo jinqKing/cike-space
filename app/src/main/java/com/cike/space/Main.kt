@@ -1,15 +1,15 @@
 package com.cike.space
 
-import com.cike.space.content.HomeStage
+import com.cike.space.content.HomeVolume
 import com.pico.spatial.ui.design.PicoTheme
-import com.pico.spatial.ui.foundation.dsl.DefaultStage
+import com.pico.spatial.ui.foundation.dsl.DefaultWindowContainer
 import com.pico.spatial.ui.foundation.dsl.SpatialAppScope
 
 fun mainApp(scope: SpatialAppScope) =
     with(scope) {
-        DefaultStage {
+        DefaultWindowContainer {
             PicoTheme {
-                HomeStage()
+                HomeVolume()
             }
         }
     }
