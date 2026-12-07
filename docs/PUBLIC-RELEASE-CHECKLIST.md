@@ -23,9 +23,9 @@ Last local audit: 2026-12-07. This is a worktree audit, not a guarantee that eve
 - [ ] Review PICO Spatial SDK and any sample-resource license before redistributing SDK-derived assets. `box.usdz` is currently excluded.
 - [x] Chosen Apache-2.0; see LICENSE and LICENSE-SCOPE.md.
 - [ ] Confirm project branding/logo rights and any copied third-party code or assets.
-- [ ] Review the final `git diff`, `git status --short` and `git status --ignored`; stage only intended source/docs/synthetic fixtures.
-- [ ] Run a fresh clone/build test without Lenovo caches, local photos or optional 3D assets.
-- [ ] Re-run secret scanning on the exact staged tree and all commits to be pushed.
+- [x] Reviewed the staged tree: 148 paths, no excluded personal/QA assets, no common secret-pattern matches, and `git diff --cached --check` passed. The ODbL data and flat GLB are included intentionally.
+- [ ] Full cold dependency-cache / separate-computer build remains unverified. A fresh remote clone without project state, local.properties, photos, or optional models was built successfully using an already installed JDK/SDK and shared Gradle dependency cache.
+- [x] Scanned the exact staged tree and the two original history commits for common credential patterns; no matches. This is a pattern-based audit, not a guarantee.
 - [x] Authenticated GitHub CLI confirmed PRIVATE, main, viewer ADMIN. Visibility must remain private until unresolved release conditions pass.
 
 ## Important
@@ -46,3 +46,9 @@ This audit found no obvious credentials or personal contact data in the scanned 
 - Regenerated the flat tabletop from `data/odbl/yanyuan/basemap.geojson` using the portable generator; both GLB and building-index files were byte-identical to the existing assets.
 - `:app:testDebugUnitTest :app:assembleDebug` succeeded on the development host after adding the in-app attribution and license assets. All 8 JVM tests passed. Debug APK: 36,356,182 bytes; package inspection confirmed no full/preview GLB, private photos, or `box.usdz`.
 - Public visibility remains gated by provenance/legal review and independent-build checks. Do not force-rewrite the existing remote history or change visibility until these checks are resolved.
+
+### Remote checkout verification
+
+- Private main commit `079b86e` pushed; remote LFS object downloaded and `git lfs fsck HEAD` passed in a fresh clone. The historical `box.usdz` was committed before LFS migration and remains in old history; no history rewrite was performed.
+- A clean remote clone built all 42 tasks from scratch at the project level using the installed toolchain and shared dependency cache (`--offline`). All 8 unit tests passed. APK: 35,891,551 bytes; flat GLB SHA-256 matched the original. No private photo/large model packaged.
+- Remaining gates: provenance of seven traced building records; applicable geographic-data/map review or exemption; original PICO template asset redistribution rights or clean replacement/history strategy; separate-computer/cold-cache and spatial-device validation. Repository remains private.
