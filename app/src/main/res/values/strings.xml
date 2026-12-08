@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CikeSpace</string>
+    <string name="app_name">此课 Space</string>
     <string name="hello">Hello, Spatial SDK！</string>
     <string name="memory_title">个人记忆</string>
     <string name="memory_count">已保存 %1$d 条本地记忆</string>
