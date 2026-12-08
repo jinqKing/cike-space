@@ -3,6 +3,10 @@ package com.cike.space.campus
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.painterResource
 import com.cike.space.account.AccountPanel
@@ -32,6 +36,8 @@ import com.pico.spatial.core.ecs.AttachmentPanelComponent
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.InteractableComponent
+import com.pico.spatial.core.ecs.LookAtComponent
+import com.pico.spatial.core.ecs.LookAtForwardDirection
 import com.pico.spatial.core.ecs.ModelComponent
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.ViewCoordinateSpace
@@ -45,6 +51,7 @@ import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.tracking.hmd.HMDTrackingProvider
 import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.foundation.content.AttachmentPanelStyle
 import com.pico.spatial.ui.foundation.content.SpatialView
 import com.pico.spatial.ui.foundation.content.attachmentPanelComponent
 import com.pico.spatial.ui.foundation.content.panelSize
@@ -57,6 +64,8 @@ import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTransformGesture
 import com.pico.spatial.ui.platform.LengthUnit
+import com.pico.spatial.ui.platform.Material
+import com.pico.spatial.ui.platform.ViewPoint
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -108,6 +117,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         alignment = AttachmentPanelComponent.Alignment.CENTER,
     ) { PicoTheme { BottomActionBar(campus::reset, { onAccount(true) }, preferences.showWeather, memoryMode, onMemory, preferences.showTimeline) } }
     val accountPanel = attachmentPanelComponent(
+        style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 28.dp),
         size = panelSize(510.dp, 600.dp),
         alignment = AttachmentPanelComponent.Alignment.CENTER,
     ) { PicoTheme {
@@ -116,6 +126,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         }
     } }
     val detailsPanel = attachmentPanelComponent(
+        style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 22.dp),
         size = panelSize(420.dp, 240.dp),
         alignment = AttachmentPanelComponent.Alignment.BOTTOM_CENTER,
     ) {
@@ -153,11 +164,11 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     if (visible && !memoryMode && campus.markersReady) {
         counts.forEach { count ->
             key(count.building) {
-                val panel = attachmentPanelComponent(size = panelSize(148.dp, 56.dp), alignment = AttachmentPanelComponent.Alignment.CENTER) {
-                    PicoTheme { BuildingBubble(count, campus.selectedBuilding?.name == count.building) { campus.selectByName(count.building) } }
+                val panel = attachmentPanelComponent(style = AttachmentPanelStyle(backgroundMaterial = Material.None), size = panelSize((if (volumetric) 207 else 148).dp, (if (volumetric) 78 else 56).dp), alignment = AttachmentPanelComponent.Alignment.CENTER) {
+                    PicoTheme { BuildingBubble(count, campus.selectedBuilding?.name == count.building, if (volumetric) 1.4f else 1f) { campus.selectByName(count.building) } }
                 }
                 DisposableEffect(campus, count.building, panel) {
-                    val marker = campus.addScheduleMarker(count, panel, lengths.dpToLength(148.dp, LengthUnit.Meters), lengths.dpToLength(56.dp, LengthUnit.Meters))
+                    val marker = campus.addScheduleMarker(count, panel, lengths.dpToLength((if (volumetric) 207 else 148).dp, LengthUnit.Meters), lengths.dpToLength((if (volumetric) 78 else 56).dp, LengthUnit.Meters))
                     onDispose { marker?.let(campus::removeScheduleMarker) }
                 }
                 LaunchedEffect(count) { campus.updateScheduleCount(count) }
@@ -186,8 +197,8 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     }
     if (!volumetric) TablePlacement(campus)
     if (volumetric && visible) {
-        Toolbar(contentConfiguration = ToolbarDefaults.contentConfiguration()) {
-            Column {
+        Toolbar(followViewpoints = ViewPoint.All, focusable = true, contentConfiguration = ToolbarDefaults.contentConfiguration(enableMaterial = false, backgroundColor = CampusDesign.Panel, cornerSize = 28.dp, contentPadding = PaddingValues(0.dp))) {
+            Column(Modifier.clip(RoundedCornerShape(28.dp)).background(CampusDesign.Panel)) {
                 if (preferences.showTimeline) {
                     Box(Modifier.size(1000.dp, 116.dp)) { TimelinePanel(timeline, schedule) }
                 }
@@ -364,7 +375,15 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
         val name = count.building
         val building = map?.buildings?.singleOrNull { it.name == name } ?: return null
         val origin = stageOrigin ?: return null
-        val marker = Entity().apply { setName("ScheduleBubble:$name"); components.set(panel) }
+        val marker = Entity().apply {
+            setName("ScheduleBubble:$name")
+            components.set(panel)
+            if (volumetric) components.set(LookAtComponent().apply {
+                lookAtForwardDirection = LookAtForwardDirection.POSITIVE_Z
+                alignLocalUpToWorldUp = true
+                setViewerAsTarget()
+            })
+        }
         origin.addChild(marker)
         scheduleMarkers[marker] = ScheduleMarker(building, count, width, height)
         updateScheduleMarkers()
@@ -400,13 +419,13 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
             BubbleCandidate(entry.building.name, selectedBuilding?.name == entry.building.name, entry.count.courses + entry.count.activities,
                 positions.getValue(marker).map { rect(origin.convertPositionTo(it, null), entry.width, entry.height) })
         }
-        val placements = CampusBubbleDensity.place(candidates)
+        val placements = CampusBubbleDensity.place(candidates, padding = if (volumetric) .016f else .003f)
         for ((marker, entry) in scheduleMarkers) {
             val slot = placements[entry.building.name]
             marker.enabled = visible && slot != null
             if (slot != null) {
                 marker.components[TransformComponent::class.java]?.setPosition(positions.getValue(marker)[slot])
-                marker.faceViewer(viewer)
+                if (!volumetric) marker.faceViewer(viewer)
             }
         }
         if (lastScheduleVisible != placements.size) {
@@ -447,7 +466,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     private val footprint get() = map?.size ?: Vector3.ZERO
     private var viewer = Vector3(0f, 1.65f, 0f)
     private val initialPosition get() = if (volumetric) Vector3(0f, -0.28f, 0f) else defaultPosition
-    private val initialScale get() = if (volumetric) 0.75f else 1f
+    private val initialScale get() = if (volumetric) 0.98f else 1f
     private var position = initialPosition
     private var yaw = 0f
     private var scale = initialScale
@@ -460,7 +479,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     fun bind(origin: Entity) {
         stageOrigin = origin
         origin.enabled = true
-        if (volumetric) viewer = origin.convertPositionTo(Vector3(0f, 0.25f, 2f), null)
+
     }
 
     fun attach(
@@ -479,6 +498,8 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
         toolbarAnchor = toolbar
         detailsAnchor = details
         highlight = Entity().apply { setName("SelectedBuilding"); root.addChild(this) }
+        // The volume origin is attached now; the default viewing side is negative Z.
+        if (volumetric) stageOrigin?.let { viewer = it.convertPositionTo(Vector3(0f, 0.25f, -2f), null) }
         reset()
         setVisible(visible)
         markersReady = true
@@ -511,7 +532,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
                 (position.z + delta.z).coerceIn(-3f, -0.55f))
         }
         if (yawDelta.isFinite()) yaw = (yaw + yawDelta) % 360f
-        if (scaleRatio.isFinite()) scale = (scale * scaleRatio).coerceIn(0.38f, if (volumetric) 0.9f else 1.6f)
+        if (scaleRatio.isFinite()) scale = (scale * scaleRatio).coerceIn(0.38f, if (volumetric) 0.98f else 1.6f)
         applyPose()
     }
 

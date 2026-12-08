@@ -15,14 +15,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
 
 @Composable
 internal fun BuildingPanel(building: CampusBuilding, items: List<PreviewItem>, sampleLabel: String, preview: Boolean, onClose: () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
     Column(
-        modifier = Modifier.fillMaxSize().background(CampusDesign.Panel, RoundedCornerShape(22.dp)).padding(18.dp),
+        modifier = Modifier.fillMaxSize().clip(shape).background(CampusDesign.Panel).padding(18.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(building.name, modifier = Modifier.weight(1f), color = CampusDesign.Text, fontSize = 22.sp, maxLines = 2)

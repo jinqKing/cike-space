@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,7 +30,7 @@ private enum class Page(val title: String) {
 private val brand = Color(0xFF8B2533)
 private val ink = Color(0xFF26323E)
 private val muted = Color(0xFF687681)
-private val paper = Color(0xF5F8FAFD)
+private val paper = Color(0xFFF8FAFD)
 private val rowBackground = Color(0xFFEFF2F5)
 
 /** Host supplies the account action when real authentication is available. */
@@ -45,7 +46,7 @@ fun AccountPanel(
     val context = LocalContext.current
     var page by remember { mutableStateOf(Page.MAIN) }
     Column(
-        Modifier.fillMaxSize().background(paper, RoundedCornerShape(28.dp)).padding(24.dp),
+        Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(paper).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
