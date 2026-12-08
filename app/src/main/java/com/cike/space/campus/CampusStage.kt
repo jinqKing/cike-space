@@ -81,6 +81,7 @@ import com.cike.space.memory.marker.MemoryMapThumbnail
 private const val TAG = "CikeYanyuan"
 private const val CAMPUS_NAME = "YanyuanTabletop"
 private const val CAMPUS_ASSET = "asset://campus/yanyuan-flat.glb"
+private const val BUILDING_DETAILS_ATTACHMENT_ID = "building_details"
 
 @Composable
 fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onAccount: (Boolean) -> Unit, onMemory: () -> Unit,
@@ -125,16 +126,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
             Image(painterResource(R.drawable.cike_brand_mark), contentDescription = "此课", modifier = Modifier.size(36.dp))
         }
     } }
-    val detailsPanel = attachmentPanelComponent(
-        style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 22.dp),
-        size = panelSize(420.dp, 240.dp),
-        alignment = AttachmentPanelComponent.Alignment.BOTTOM_CENTER,
-    ) {
-        PicoTheme {
-            campus.selectedBuilding?.let { BuildingPanel(it, schedule.active(timeline.selected).filter { row -> row.building == it.name }, schedule.label, preview, campus::dismissBuilding) }
-        }
-    }
-
+    val detailsPanelSize = panelSize(420.dp, 240.dp)
     fun metres(delta: Offset3D): Vector3 = with(density) {
         Vector3(
             lengths.dpToLength(delta.x.toDp(), LengthUnit.Meters),
@@ -258,7 +250,29 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     onTap = { campus.tap(it.position) },
                 )
             },
-        initial = { content, _ ->
+        // Keep this as a SpatialView attachment: attachmentPanelComponent() is a one-shot
+        // factory and its content does not update after the component is mounted on an Entity.
+        attachments = {
+            AttachmentPanel(
+                id = BUILDING_DETAILS_ATTACHMENT_ID,
+                style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 22.dp),
+                size = detailsPanelSize,
+                alignment = AttachmentPanelComponent.Alignment.BOTTOM_CENTER,
+            ) {
+                PicoTheme {
+                    campus.selectedBuilding?.let { building ->
+                        BuildingPanel(
+                            building = building,
+                            items = schedule.active(timeline.selected).filter { row -> row.building == building.name },
+                            sampleLabel = schedule.label,
+                            preview = preview,
+                            onClose = campus::dismissBuilding,
+                        )
+                    }
+                }
+            }
+        },
+        initial = { content, attachments ->
             val started = System.nanoTime()
             try {
                 val map = readCampusMap(context)
@@ -284,10 +298,17 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     setName("CampusToolbar")
                     components.set(toolbarPanel)
                 }
-                val detailsAnchor = Entity().apply {
-                    setName("BuildingDetails")
-                    enabled = false
-                    components.set(detailsPanel)
+                val detailsAnchor = attachments.entity(BUILDING_DETAILS_ATTACHMENT_ID)
+                    ?: throw IllegalStateException("Missing $BUILDING_DETAILS_ATTACHMENT_ID attachment")
+                detailsAnchor.setName("BuildingDetails")
+                detailsAnchor.enabled = false
+                if (volumetric) {
+                    // Use the same native viewer-facing rule as the building bubbles.
+                    detailsAnchor.components.set(LookAtComponent().apply {
+                        lookAtForwardDirection = LookAtForwardDirection.POSITIVE_Z
+                        alignLocalUpToWorldUp = true
+                        setViewerAsTarget()
+                    })
                 }
                 if (!volumetric) {
                     stageOrigin.addChild(createCampusControlDock(timeAnchor, toolbarAnchor, lengths.dpToLength(108.dp, LengthUnit.Meters)))
@@ -662,7 +683,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
 
     fun updatePanelFacing() {
         if (stageOrigin == null) return
-        if (selectedBuilding != null) detailsAnchor?.faceViewer(viewer)
+        if (selectedBuilding != null && !volumetric) detailsAnchor?.faceViewer(viewer)
         memoryMarkers.keys.forEach { it.faceViewer(viewer) }
         updateScheduleMarkers()
     }
