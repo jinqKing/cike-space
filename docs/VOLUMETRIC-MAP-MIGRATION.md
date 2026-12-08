@@ -40,3 +40,15 @@ Worktree branch: `feature/volumetric-map`. Base: `a5bf157`. Main stays unchanged
 - Keep app-owned panel fills opaque (0xFFF8FAFD) and clip the content root before painting its background. Both the building detail panel and account panel previously used alpha 0xF5, which was translucent.
 - Keep PICO's native Toolbar, explicitly follow ViewPoint.All, disable its material, and set a 28dp corner radius with a matching clipped content root. Restore the original joined top/bottom corner treatment in the timeline and bottom bar.
 - Official references: PICO Spatial SDK 6.3.4 release notes (AttachmentPanelStyle added), attachmentPanelComponent(style, ...), AttachmentPanelStyle, and Toolbar API.
+
+## Account panel facing correction (2026-12-08)
+
+- Confirmed the Volumetric account overlay was still using the legacy manually calculated Euler faceViewer() path, while building details and map bubbles already used PICO's native LookAtComponent.
+- Updated AccountOverlay.attach() to attach LookAtComponent with POSITIVE_Z, alignLocalUpToWorldUp = true, and setViewerAsTarget() for the Volumetric path. The manual Euler path remains only for the legacy Stage path; HMD position updates no longer overwrite the native Volumetric orientation.
+- :app:assembleDebug and :app:testDebugUnitTest: BUILD SUCCESSFUL (2026-12-08). APK installed/launched on emulator-5554; app PID 17603; no Android crash-buffer match in the observation window. This is launch evidence, not a visual acceptance of the account panel in a PICO headset.
+- The connected physical Android device is an OPPO phone, not a PICO headset; no headset was available for visual verification during this increment.
+
+## Current action-bar implementation status (2026-12-08)
+
+- 搜索 and 图层 are intentionally disabled placeholders per FRONTEND-SPEC-2D-STAGE.md until their actions are implemented.
+- 回忆 is also disabled in the Volumetric Map-only increment: HomeVolume currently passes onMemory = {} and memoryAvailable = false. Memory/gallery source code exists but is not connected to this app entry or the Volumetric navigation yet.

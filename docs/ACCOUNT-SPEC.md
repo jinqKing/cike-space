@@ -3,6 +3,8 @@
 ## 入口与布局
 沙盘底部 Bar 最右侧（复位旁）为「账户」，不另设齿轮入口。打开独立 AttachmentPanel，面向头部观察者，不跟随沙盘旋转；关闭回沙盘。保留原有地图、时间轴及功能栏。账户页为原生 SpatialUI ListItem/Button/Switch，优先 PicoTheme，非 WebView。品牌使用已有「此」图标。
 
+Volumetric 窗口使用 PICO 原生 LookAtComponent（POSITIVE_Z、世界 Up 对齐、Viewer 目标）；仅旧 Stage 路径保留手动 Viewer Facing。
+
 ## 页面与状态
 - 账户首页：未登录、当前校园、校园数据、空间显示、关于。登录入口使用既有此课账户，未接认证时清楚显示不可用，不收集密码或模拟登录。
 - 校园：仅展示已安装校园；接入其他校园资源后再允许切换。
