@@ -20,6 +20,7 @@ internal fun BottomActionBar(
     onReset: () -> Unit,
     onAccount: () -> Unit,
     onLayers: () -> Unit,
+    onSearch: () -> Unit,
     showWeather: Boolean,
     memoryMode: Boolean,
     onMemory: () -> Unit,
@@ -36,7 +37,7 @@ internal fun BottomActionBar(
         Text("燕园", color = CampusDesign.Text, fontSize = 20.sp)
         if (showWeather) Text("天气 —", color = CampusDesign.Muted, fontSize = 13.sp)
         Spacer(Modifier.weight(1f))
-        Button(onClick = {}, enabled = false, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("搜索", fontSize = 18.sp) }
+        Button(onClick = onSearch, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("搜索", fontSize = 18.sp) }
         Button(onClick = onLayers, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("图层", fontSize = 18.sp) }
         Button(onClick = onMemory, enabled = memoryAvailable, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text(if (memoryMode) "地图" else "回忆", fontSize = 18.sp) }
         Button(onClick = onReset, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("复位", fontSize = 18.sp) }

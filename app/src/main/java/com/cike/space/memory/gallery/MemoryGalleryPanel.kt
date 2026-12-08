@@ -41,6 +41,8 @@ fun MemoryGalleryPanel(
     selected: UUID? = null,
     filter: GalleryFilter = GalleryFilter.ALL,
     onFilter: (GalleryFilter) -> Unit = {},
+    samples: List<MemoryRecord> = emptyList(),
+    onShowAll: (() -> Unit)? = null,
 ) {
     val items = filterMemories(records, filter)
     var limit by remember(filter) { mutableStateOf(12) }
@@ -49,7 +51,7 @@ fun MemoryGalleryPanel(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("回忆图库", Modifier.weight(1f), color = Color(0xFF26323E), fontSize = 22.sp)
+            Text("图库", Modifier.weight(1f), color = Color(0xFF26323E), fontSize = 22.sp)
             Button(onClick = onImport, enabled = !importing, size = ButtonDefaults.Regular) { Text(if (importing) "导入中" else "＋ 导入") }
             Button(onClick = onClose, size = ButtonDefaults.Regular) { Text("关闭") }
         }
@@ -58,6 +60,7 @@ fun MemoryGalleryPanel(
                 Button(onClick = { onFilter(option) }, size = ButtonDefaults.Regular) { Text(if (filter == option) "· ${option.title}" else option.title) }
             }
         }
+        if (onShowAll != null) Button(onClick = onShowAll, size = ButtonDefaults.Small) { Text("全部照片") }
         Text(if (loading) "读取图库…" else "${items.size} 张照片", color = Color(0xFF53616C), fontSize = 13.sp)
         message?.let { Text(it, color = Color(0xFF53616C), fontSize = 12.sp, maxLines = 2) }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -67,7 +70,7 @@ fun MemoryGalleryPanel(
                     row.forEach { record ->
                         Column(Modifier.width(210.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Button(onClick = { onSelect(record.id) }, enabled = !importing) {
-                                LocalPhotoImage(record, 384, Modifier.size(176.dp, 100.dp), ContentScale.Crop)
+                                LocalPhotoImage(record, 384, Modifier.size(176.dp, 100.dp), ContentScale.Fit)
                             }
                             Text((if (record.id == selected) "· " else "") + record.originalFilename, color = Color(0xFF26323E), maxLines = 1, fontSize = 13.sp)
                             Text(record.metadata.capturedAt?.local?.toLocalDate()?.toString() ?: "时间未知", color = Color(0xFF647480), fontSize = 12.sp)
@@ -77,6 +80,21 @@ fun MemoryGalleryPanel(
                 }
             }
             if (items.size > limit) Button(onClick = { limit += 12 }) { Text("加载更多") }
+            if (samples.isNotEmpty()) {
+                Text("示例照片 · 真实校园实拍", color = Color(0xFF8B2533), fontSize = 14.sp)
+                samples.chunked(2).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        row.forEach { record ->
+                            Column(Modifier.width(210.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Button(onClick = { onSelect(record.id) }) {
+                                    LocalPhotoImage(record, 384, Modifier.size(176.dp, 100.dp), ContentScale.Fit)
+                                }
+                                Text(record.originalFilename, color = Color(0xFF26323E), fontSize = 13.sp)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

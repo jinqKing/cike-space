@@ -67,3 +67,6 @@ local.properties
 
 # Host-specific PICO CLI setup; Skills themselves are project-managed
 .agents/local/
+
+# Local sanitized debug-only demo photos
+/assets/local-memory/

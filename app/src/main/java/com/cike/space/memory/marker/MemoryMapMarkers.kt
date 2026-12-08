@@ -43,10 +43,10 @@ fun memoryMapGroups(records: List<MemoryRecord>, projection: FlatCampusProjectio
 }
 
 @Composable
-internal fun MemoryMapThumbnail(group: MemoryMapGroup, onSelect: () -> Unit) {
+internal fun MemoryMapThumbnail(group: MemoryMapGroup, selected: Boolean = false, onSelect: () -> Unit) {
     Button(onClick = onSelect, size = ButtonDefaults.Small) {
         Column(
-            Modifier.background(Color(0xFFF8FAFB), RoundedCornerShape(8.dp)).padding(3.dp),
+            Modifier.background(if (selected) Color(0xFFF1D7DD) else Color(0xFFF8FAFB), RoundedCornerShape(8.dp)).padding(3.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             LocalPhotoImage(group.records.first(), 384, Modifier.size(82.dp, 54.dp), ContentScale.Crop)

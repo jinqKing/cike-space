@@ -70,3 +70,6 @@ GPS 和 GPSImgDirection 不能推出完整相机六自由度位姿。区分真�
 ## 7. 分阶段交付
 M0 解析与数据契约（现有基础，核验而非重写）→ M1 图库＋地图缩略图 → M2 最小沉浸＋双入口传送/返回 → M3 漫游＋跨照片位置切换＋定位 → M4 立体化 → M5 环境增强。每一阶段独立验收、保留降级路径。
 优先做 M1 和可独立验证的 M2；M3/M4 并行小实验但不阻塞 M1。详细任务见 MEMORY-IMPLEMENTATION.md。所有原生 UI 优先 PICO 原生控件，设计预览只是参考。
+
+## 8. Volumetric M1 接入（2026-12-08）
+当前正式入口为 HomeVolume。底栏「回忆」→「图库」及 GPS 照片标记；点击照片仅显示原片详情，M2 进入回忆空间尚未启用。图库使用原生响应式 AttachmentPanel，原始照片与示例分离，无 GPS 不捏造地点。详见 SEARCH-MEMORY-INTEGRATION-DRAFT.md。

@@ -63,3 +63,6 @@ Worktree branch: `feature/volumetric-map`. Base: `a5bf157`. Main stays unchanged
 - Verification (2026-12-08): experimental API consistency check passed; offline JDK 21 :app:assembleDebug and :app:testDebugUnitTest succeeded. All 12 unit tests passed, including 4 new CampusLayerFilterTest cases (0 failures/errors).
 - Updated APK installed/launched on emulator-5554 (app PID 20969); no Android crash-buffer matches in the observation window. UIAutomator confirms the native toolbar exposes a clickable 图层 control. ADB touch injection did not activate the PICO spatial control, so opening and toggling the native AttachmentPanel still requires supported PICO gaze/pinch or headset verification.
 - Browser mock preview was exercised end-to-end: open/close panel, hide courses independently, hide activities independently, hide both, restore both; no console or page errors. The preview is not a substitute for PICO runtime interaction.
+
+## M1 integration (2026-12-08)
+The formal HomeVolume entry now enables building-name search and the Memory Album (图库), original-photo detail, local import and GPS marker linkage; no immersive transition or Stage is mounted. See SEARCH-MEMORY-INTEGRATION-DRAFT.md for the exact scope and verified limitations. The spatial-photo worktree is not merged.

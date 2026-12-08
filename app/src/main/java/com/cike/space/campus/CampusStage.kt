@@ -83,18 +83,30 @@ private const val CAMPUS_NAME = "YanyuanTabletop"
 private const val CAMPUS_ASSET = "asset://campus/yanyuan-flat.glb"
 private const val BUILDING_DETAILS_ATTACHMENT_ID = "building_details"
 private const val CAMPUS_LAYERS_ATTACHMENT_ID = "campus_layers"
+private const val CAMPUS_SEARCH_ATTACHMENT_ID = "campus_search"
+private const val CAMPUS_GALLERY_ATTACHMENT_ID = "campus_gallery"
 
 @Composable
 fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onAccount: (Boolean) -> Unit, onMemory: () -> Unit,
     memoryGroups: List<MemoryMapGroup> = emptyList(), memoryTransition: MemoryMapTransition? = null,
     onMemoryGroup: (MemoryMapGroup) -> Unit = {},
     volumetric: Boolean = false,
+    selectedMemoryId: java.util.UUID? = null,
+    galleryContent: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val lengths = LocalPhysicalLengthConverter.current
     val campus = remember(volumetric) { TabletopModel(volumetric) }
     var layersOpen by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(false) }
+    val searchOverlay = remember(volumetric) { LayerOverlay(volumetric) }
+    val galleryOverlay = remember(volumetric) { LayerOverlay(volumetric) }
+    fun closeGallery() { if (memoryMode && galleryContent != null) onMemory() }
+    val openSearch: () -> Unit = { closeGallery(); layersOpen = false; onAccount(false); campus.dismissBuilding(); searchOpen = true }
+    val openLayers: () -> Unit = { closeGallery(); searchOpen = false; onAccount(false); campus.dismissBuilding(); layersOpen = true }
+    val openAccount: () -> Unit = { closeGallery(); searchOpen = false; layersOpen = false; campus.dismissBuilding(); onAccount(true) }
+    val toggleMemory: () -> Unit = { searchOpen = false; layersOpen = false; onAccount(false); campus.dismissBuilding(); onMemory() }
     var showCourses by remember { mutableStateOf(true) }
     var showActivities by remember { mutableStateOf(true) }
     val layerOverlay = remember(volumetric) { LayerOverlay(volumetric) }
@@ -126,11 +138,12 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     ) { PicoTheme {
         BottomActionBar(
             onReset = campus::reset,
-            onAccount = { layersOpen = false; onAccount(true) },
-            onLayers = { if (accountOpen) onAccount(false); layersOpen = true },
+            onAccount = openAccount,
+            onLayers = openLayers,
+            onSearch = openSearch,
             showWeather = preferences.showWeather,
             memoryMode = memoryMode,
-            onMemory = onMemory,
+            onMemory = toggleMemory,
             joined = preferences.showTimeline,
         )
     } }
@@ -145,6 +158,8 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     } }
     val detailsPanelSize = panelSize(420.dp, 240.dp)
     val layersPanelSize = panelSize(500.dp, 500.dp)
+    val searchPanelSize = panelSize(500.dp, 500.dp)
+    val galleryPanelSize = panelSize(480.dp, 438.dp)
     fun metres(delta: Offset3D): Vector3 = with(density) {
         Vector3(
             lengths.dpToLength(delta.x.toDp(), LengthUnit.Meters),
@@ -154,7 +169,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     }
 
     DisposableEffect(campus) {
-        onDispose { accountOverlay.detach(); layerOverlay.detach(); campus.close() }
+        onDispose { accountOverlay.detach(); layerOverlay.detach(); searchOverlay.detach(); galleryOverlay.detach(); campus.close() }
     }
     LaunchedEffect(visible) {
         campus.setVisible(visible)
@@ -164,12 +179,14 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
             onAccount(false)
         }
     }
+    LaunchedEffect(searchOpen, visible) { searchOverlay.setOpen(visible && searchOpen) }
+    LaunchedEffect(memoryMode, visible) { galleryOverlay.setOpen(visible && memoryMode && galleryContent != null) }
     LaunchedEffect(memoryTransition) { campus.setMemoryTransition(memoryTransition) }
     if (visible && memoryMode && campus.markersReady) {
         memoryGroups.forEach { group ->
-            key(group.key) {
-                val panel = attachmentPanelComponent(size = panelSize(124.dp, 104.dp), alignment = AttachmentPanelComponent.Alignment.CENTER) {
-                    PicoTheme { MemoryMapThumbnail(group) { onMemoryGroup(group) } }
+            key(group.key, selectedMemoryId) {
+                val panel = attachmentPanelComponent(style = AttachmentPanelStyle(backgroundMaterial = Material.None), size = panelSize(124.dp, 104.dp), alignment = AttachmentPanelComponent.Alignment.CENTER) {
+                    PicoTheme { MemoryMapThumbnail(group, group.records.any { it.id == selectedMemoryId }) { onMemoryGroup(group) } }
                 }
                 DisposableEffect(campus, group.key, panel) {
                     val marker = campus.addMemoryMarker(group.point, panel)
@@ -215,7 +232,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         try {
             Log.i(TAG, "Panel head tracking: ${provider.start()}")
             while (isActive) {
-                provider.latestData?.hmdPose?.position?.let { campus.updateViewer(it); accountOverlay.updateViewer(it); layerOverlay.updateViewer(it) }
+                provider.latestData?.hmdPose?.position?.let { campus.updateViewer(it); accountOverlay.updateViewer(it); layerOverlay.updateViewer(it); searchOverlay.updateViewer(it); galleryOverlay.updateViewer(it) }
                 delay(80L)
             }
         } catch (cancelled: CancellationException) { throw cancelled }
@@ -232,13 +249,14 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                 Box(Modifier.size(1000.dp, 96.dp)) {
                     BottomActionBar(
                         onReset = campus::reset,
-                        onAccount = { layersOpen = false; onAccount(true) },
-                        onLayers = { if (accountOpen) onAccount(false); layersOpen = true },
+                        onAccount = openAccount,
+                        onLayers = openLayers,
+            onSearch = openSearch,
                         showWeather = preferences.showWeather,
                         memoryMode = memoryMode,
-                        onMemory = onMemory,
+                        onMemory = toggleMemory,
                         joined = preferences.showTimeline,
-                        memoryAvailable = false,
+                        memoryAvailable = galleryContent != null,
                     )
                 }
             }
@@ -286,16 +304,28 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     }
                 }
             }
-            .pointerInput(campus) {
+            .pointerInput(campus, memoryMode, searchOpen, layersOpen, accountOpen) {
                 detectSpatialTapGesture(
                     context = context,
                     targetedToEntity = target,
-                    onTap = { campus.tap(it.position) },
+                    onTap = { if (!memoryMode && !searchOpen && !layersOpen && !accountOpen) campus.tap(it.position) },
                 )
             },
         // Keep this as a SpatialView attachment: attachmentPanelComponent() is a one-shot
         // factory and its content does not update after the component is mounted on an Entity.
         attachments = {
+            AttachmentPanel(
+                id = CAMPUS_SEARCH_ATTACHMENT_ID,
+                style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 26.dp),
+                size = searchPanelSize,
+                alignment = AttachmentPanelComponent.Alignment.CENTER,
+            ) { PicoTheme { if (searchOpen) CampusSearchPanel(campus.buildingNames, { name -> searchOpen = false; campus.selectByName(name) }, { searchOpen = false }) } }
+            if (galleryContent != null) AttachmentPanel(
+                id = CAMPUS_GALLERY_ATTACHMENT_ID,
+                style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 22.dp),
+                size = galleryPanelSize,
+                alignment = AttachmentPanelComponent.Alignment.CENTER,
+            ) { PicoTheme { if (memoryMode) galleryContent() } }
             AttachmentPanel(
                 id = CAMPUS_LAYERS_ATTACHMENT_ID,
                 style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 26.dp),
@@ -363,6 +393,16 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                 layersAnchor.enabled = false
                 stageOrigin.addChild(layersAnchor)
                 layerOverlay.attach(stageOrigin, layersAnchor)
+                val searchAnchor = attachments.entity(CAMPUS_SEARCH_ATTACHMENT_ID) ?: error("Missing search attachment")
+                searchAnchor.setName("CampusSearch")
+                stageOrigin.addChild(searchAnchor)
+                searchOverlay.attach(stageOrigin, searchAnchor)
+                if (galleryContent != null) {
+                    val galleryAnchor = attachments.entity(CAMPUS_GALLERY_ATTACHMENT_ID) ?: error("Missing gallery attachment")
+                    galleryAnchor.setName("MemoryGallery")
+                    stageOrigin.addChild(galleryAnchor)
+                    galleryOverlay.attach(stageOrigin, galleryAnchor)
+                }
                 val detailsAnchor = attachments.entity(BUILDING_DETAILS_ATTACHMENT_ID)
                     ?: throw IllegalStateException("Missing $BUILDING_DETAILS_ATTACHMENT_ID attachment")
                 detailsAnchor.setName("BuildingDetails")
@@ -446,6 +486,8 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     private var detailsAnchor: Entity? = null
     private var toolbarAnchor: Entity? = null
     private var map: CampusMap? = null
+    var buildingNames by mutableStateOf<List<String>>(emptyList())
+        private set
     private var mapPoint: ((Offset3D) -> Vector3)? = null
     var markersReady by mutableStateOf(false)
         private set
@@ -521,12 +563,19 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     }
     fun selectByName(name: String) {
         if (!visible || memoryTransition != null) return
-        map?.buildings?.singleOrNull { it.name == name }?.let { selectBuilding(it) }
+        map?.buildings?.firstOrNull { it.name == name }?.let { selectBuilding(it) }
     }
     private var memoryTransition: MemoryMapTransition? = null
 
     fun addMemoryMarker(point: FlatMapPoint, panel: AttachmentPanelComponent): Entity {
-        val marker = Entity().apply { setName("MemoryMapMarker"); components.set(panel) }
+        val marker = Entity().apply {
+            setName("MemoryMapMarker"); components.set(panel)
+            if (volumetric) components.set(LookAtComponent().apply {
+                lookAtForwardDirection = LookAtForwardDirection.POSITIVE_Z
+                alignLocalUpToWorldUp = true
+                setViewerAsTarget()
+            })
+        }
         stageOrigin?.addChild(marker)
         memoryMarkers[marker] = point
         updateMemoryMarkers()
@@ -545,7 +594,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
         for ((marker, point) in memoryMarkers) {
             val anchor = root.convertPositionTo(Vector3(point.x, footprint.y, point.z), origin)
             marker.components[TransformComponent::class.java]?.setPosition(anchor + Vector3(0f, .065f, 0f))
-            marker.faceViewer(viewer)
+            if (!volumetric) marker.faceViewer(viewer)
         }
     }
     private var highlight: Entity? = null
@@ -578,6 +627,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     ) {
         model = root
         map = campusMap
+        buildingNames = campusMap.buildings.map { it.name }
         mapPoint = toMapPoint
         timeAnchor = time
         time.enabled = timelineVisible

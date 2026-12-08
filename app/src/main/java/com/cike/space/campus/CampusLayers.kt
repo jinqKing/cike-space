@@ -68,7 +68,7 @@ internal fun CampusLayersPanel(
         LayerSectionTitle("地图底图")
         LayerStatusRow("二维校园地图", "当前使用")
         LayerStatusRow("三维建筑模型", "当前安装包未接入")
-        LayerStatusRow("照片记忆", "等待回忆模块接入")
+        LayerStatusRow("照片记忆", "通过回忆入口查看")
         Spacer(Modifier.weight(1f))
         Text(
             "关闭课程或活动只隐藏对应气泡，不会删除数据，也不影响时间轴和建筑详情。",

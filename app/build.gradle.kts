@@ -49,6 +49,10 @@ android {
         }
         sourceSets.getByName("androidTest").assets.srcDir(samples)
     }
+    val localDemoPhotos = rootProject.file("assets/local-memory")
+    if (localDemoPhotos.resolve("demo-memory").isDirectory) {
+        sourceSets.getByName("debug").assets.srcDir(localDemoPhotos)
+    }
     if (includeCampus3d) {
         val optionalCampusAssets = rootProject.file("assets/debug")
         val previewModel = optionalCampusAssets.resolve("campus/yanyuan-v1-pico-preview.glb")

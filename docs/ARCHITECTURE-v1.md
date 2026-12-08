@@ -298,3 +298,6 @@ Memory 可以通过 Mock CampusLocationResolver 完成独立开发。
 产品目标不是单纯将网页放进 VR，而是把此课已有的校园公共信息与个人记忆统一到同一个空间体验中。
 
 **当前最高优先级：先打通 GLB / FlatMap 统一加载，同时启动 Memory 的独立基础功能开发。**
+
+## 11. 当前主线入口更新（2026-12-08）
+Campus Map 使用 DefaultWindowContainer / Volumetric，HomeVolume 挂载现有 CampusStage（仅内部实现类名）。Memory Album 的 M1 图库、原片详情与 GPS 标记在该 Volume 内完成；Memory Space 的 Full Stage 迁移留到 M2。旧 HomeStage 保留作为实验参考，不是正式启动路径。
