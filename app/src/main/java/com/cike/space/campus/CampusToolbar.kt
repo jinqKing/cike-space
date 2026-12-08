@@ -16,7 +16,16 @@ import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Text
 
 @Composable
-internal fun BottomActionBar(onReset: () -> Unit, onAccount: () -> Unit, showWeather: Boolean, memoryMode: Boolean, onMemory: () -> Unit, joined: Boolean = false, memoryAvailable: Boolean = true) {
+internal fun BottomActionBar(
+    onReset: () -> Unit,
+    onAccount: () -> Unit,
+    onLayers: () -> Unit,
+    showWeather: Boolean,
+    memoryMode: Boolean,
+    onMemory: () -> Unit,
+    joined: Boolean = false,
+    memoryAvailable: Boolean = true,
+) {
     Row(
         modifier = Modifier.fillMaxSize().background(CampusDesign.Panel, if (joined) RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp) else RoundedCornerShape(32.dp))
             .padding(horizontal = 16.dp),
@@ -27,9 +36,8 @@ internal fun BottomActionBar(onReset: () -> Unit, onAccount: () -> Unit, showWea
         Text("燕园", color = CampusDesign.Text, fontSize = 20.sp)
         if (showWeather) Text("天气 —", color = CampusDesign.Muted, fontSize = 13.sp)
         Spacer(Modifier.weight(1f))
-        for (label in listOf("搜索", "图层")) {
-            Button(onClick = {}, enabled = false, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text(label, fontSize = 18.sp) }
-        }
+        Button(onClick = {}, enabled = false, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("搜索", fontSize = 18.sp) }
+        Button(onClick = onLayers, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("图层", fontSize = 18.sp) }
         Button(onClick = onMemory, enabled = memoryAvailable, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text(if (memoryMode) "地图" else "回忆", fontSize = 18.sp) }
         Button(onClick = onReset, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("复位", fontSize = 18.sp) }
         Button(onClick = onAccount, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("账户", fontSize = 18.sp) }

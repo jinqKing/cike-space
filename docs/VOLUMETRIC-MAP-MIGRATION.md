@@ -50,5 +50,16 @@ Worktree branch: `feature/volumetric-map`. Base: `a5bf157`. Main stays unchanged
 
 ## Current action-bar implementation status (2026-12-08)
 
-- 搜索 and 图层 are intentionally disabled placeholders per FRONTEND-SPEC-2D-STAGE.md until their actions are implemented.
+- 搜索 remains a disabled placeholder. 图层 now opens a native viewer-facing AttachmentPanel; course and activity bubbles can be hidden independently without mutating schedule data. The panel explicitly marks 3D model and photo-memory layers as unavailable in this app build.
 - 回忆 is also disabled in the Volumetric Map-only increment: HomeVolume currently passes onMemory = {} and memoryAvailable = false. Memory/gallery source code exists but is not connected to this app entry or the Volumetric navigation yet.
+
+## Native map layers (2026-12-08)
+
+- Enabled the bottom-bar 图层 action and added a stateful SpatialView AttachmentPanel, mutually exclusive with the account overlay.
+- Native Switch rows independently control course and activity map bubbles. Filtering is a pure projection over BuildingCounts; the schedule, timeline and building detail data remain unchanged. Turning both off removes all schedule bubbles; turning either back on recreates the corresponding markers.
+- The panel reports the actual current asset boundary: this app build contains only yanyuan-flat.glb; 3D building assets and photo-memory navigation are not connected here, so those rows are informational rather than fake switches.
+- Added unit coverage for both-on, each independently hidden, both-off, and empty counts. Updated the browser component preview with the interactive layer panel.
+
+- Verification (2026-12-08): experimental API consistency check passed; offline JDK 21 :app:assembleDebug and :app:testDebugUnitTest succeeded. All 12 unit tests passed, including 4 new CampusLayerFilterTest cases (0 failures/errors).
+- Updated APK installed/launched on emulator-5554 (app PID 20969); no Android crash-buffer matches in the observation window. UIAutomator confirms the native toolbar exposes a clickable 图层 control. ADB touch injection did not activate the PICO spatial control, so opening and toggling the native AttachmentPanel still requires supported PICO gaze/pinch or headset verification.
+- Browser mock preview was exercised end-to-end: open/close panel, hide courses independently, hide activities independently, hide both, restore both; no console or page errors. The preview is not a substitute for PICO runtime interaction.

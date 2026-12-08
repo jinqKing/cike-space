@@ -82,6 +82,7 @@ private const val TAG = "CikeYanyuan"
 private const val CAMPUS_NAME = "YanyuanTabletop"
 private const val CAMPUS_ASSET = "asset://campus/yanyuan-flat.glb"
 private const val BUILDING_DETAILS_ATTACHMENT_ID = "building_details"
+private const val CAMPUS_LAYERS_ATTACHMENT_ID = "campus_layers"
 
 @Composable
 fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onAccount: (Boolean) -> Unit, onMemory: () -> Unit,
@@ -93,6 +94,10 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     val density = LocalDensity.current
     val lengths = LocalPhysicalLengthConverter.current
     val campus = remember(volumetric) { TabletopModel(volumetric) }
+    var layersOpen by remember { mutableStateOf(false) }
+    var showCourses by remember { mutableStateOf(true) }
+    var showActivities by remember { mutableStateOf(true) }
+    val layerOverlay = remember(volumetric) { LayerOverlay(volumetric) }
     val preview = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
     // Opt-in developer preview. Keep the 2D production path and existing map coordinates.
     val v1Preview = remember(context, preview) {
@@ -101,7 +106,9 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     }
     val schedule = remember(context, preview) { CampusScheduleSample.load(context, preview) }
     val timeline = remember { CampusTimeline().apply { if (preview) showPreview(schedule.startDate, schedule.startMinute) } }
-    val counts = schedule.counts(timeline.selected)
+    val counts = filterBuildingCountsByLayers(
+        schedule.counts(timeline.selected), showCourses = showCourses, showActivities = showActivities,
+    )
     val preferences = remember(context) { SpacePreferences(context) }
     val accountOverlay = remember(volumetric) { AccountOverlay(volumetric) }
     val scope = rememberCoroutineScope()
@@ -116,7 +123,17 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     val toolbarPanel = attachmentPanelComponent(
         size = panelSize(1000.dp, 96.dp),
         alignment = AttachmentPanelComponent.Alignment.CENTER,
-    ) { PicoTheme { BottomActionBar(campus::reset, { onAccount(true) }, preferences.showWeather, memoryMode, onMemory, preferences.showTimeline) } }
+    ) { PicoTheme {
+        BottomActionBar(
+            onReset = campus::reset,
+            onAccount = { layersOpen = false; onAccount(true) },
+            onLayers = { if (accountOpen) onAccount(false); layersOpen = true },
+            showWeather = preferences.showWeather,
+            memoryMode = memoryMode,
+            onMemory = onMemory,
+            joined = preferences.showTimeline,
+        )
+    } }
     val accountPanel = attachmentPanelComponent(
         style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 28.dp),
         size = panelSize(510.dp, 600.dp),
@@ -127,6 +144,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         }
     } }
     val detailsPanelSize = panelSize(420.dp, 240.dp)
+    val layersPanelSize = panelSize(500.dp, 500.dp)
     fun metres(delta: Offset3D): Vector3 = with(density) {
         Vector3(
             lengths.dpToLength(delta.x.toDp(), LengthUnit.Meters),
@@ -136,9 +154,16 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     }
 
     DisposableEffect(campus) {
-        onDispose { accountOverlay.detach(); campus.close() }
+        onDispose { accountOverlay.detach(); layerOverlay.detach(); campus.close() }
     }
-    LaunchedEffect(visible) { campus.setVisible(visible) }
+    LaunchedEffect(visible) {
+        campus.setVisible(visible)
+        if (!visible) {
+            layersOpen = false
+            layerOverlay.setOpen(false)
+            onAccount(false)
+        }
+    }
     LaunchedEffect(memoryTransition) { campus.setMemoryTransition(memoryTransition) }
     if (visible && memoryMode && campus.markersReady) {
         memoryGroups.forEach { group ->
@@ -167,7 +192,17 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
             }
         }
     }
-    LaunchedEffect(accountOpen) { accountOverlay.setOpen(accountOpen) }
+    LaunchedEffect(accountOpen) {
+        accountOverlay.setOpen(accountOpen)
+        if (accountOpen) {
+            layersOpen = false
+            layerOverlay.setOpen(false)
+        }
+    }
+    LaunchedEffect(layersOpen) {
+        layerOverlay.setOpen(layersOpen)
+        if (layersOpen && accountOpen) onAccount(false)
+    }
     LaunchedEffect(preferences.showTimeline) { campus.setTimelineVisible(preferences.showTimeline) }
     LaunchedEffect(timeline) {
         while (isActive) {
@@ -180,7 +215,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         try {
             Log.i(TAG, "Panel head tracking: ${provider.start()}")
             while (isActive) {
-                provider.latestData?.hmdPose?.position?.let { campus.updateViewer(it); accountOverlay.updateViewer(it) }
+                provider.latestData?.hmdPose?.position?.let { campus.updateViewer(it); accountOverlay.updateViewer(it); layerOverlay.updateViewer(it) }
                 delay(80L)
             }
         } catch (cancelled: CancellationException) { throw cancelled }
@@ -195,8 +230,16 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     Box(Modifier.size(1000.dp, 116.dp)) { TimelinePanel(timeline, schedule) }
                 }
                 Box(Modifier.size(1000.dp, 96.dp)) {
-                    BottomActionBar(campus::reset, { onAccount(true) }, preferences.showWeather,
-                        memoryMode, onMemory, preferences.showTimeline, memoryAvailable = false)
+                    BottomActionBar(
+                        onReset = campus::reset,
+                        onAccount = { layersOpen = false; onAccount(true) },
+                        onLayers = { if (accountOpen) onAccount(false); layersOpen = true },
+                        showWeather = preferences.showWeather,
+                        memoryMode = memoryMode,
+                        onMemory = onMemory,
+                        joined = preferences.showTimeline,
+                        memoryAvailable = false,
+                    )
                 }
             }
         }
@@ -254,6 +297,22 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         // factory and its content does not update after the component is mounted on an Entity.
         attachments = {
             AttachmentPanel(
+                id = CAMPUS_LAYERS_ATTACHMENT_ID,
+                style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 26.dp),
+                size = layersPanelSize,
+                alignment = AttachmentPanelComponent.Alignment.CENTER,
+            ) {
+                PicoTheme {
+                    CampusLayersPanel(
+                        showCourses = showCourses,
+                        onShowCoursesChange = { showCourses = it },
+                        showActivities = showActivities,
+                        onShowActivitiesChange = { showActivities = it },
+                        onClose = { layersOpen = false },
+                    )
+                }
+            }
+            AttachmentPanel(
                 id = BUILDING_DETAILS_ATTACHMENT_ID,
                 style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 22.dp),
                 size = detailsPanelSize,
@@ -298,6 +357,12 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     setName("CampusToolbar")
                     components.set(toolbarPanel)
                 }
+                val layersAnchor = attachments.entity(CAMPUS_LAYERS_ATTACHMENT_ID)
+                    ?: throw IllegalStateException("Missing $CAMPUS_LAYERS_ATTACHMENT_ID attachment")
+                layersAnchor.setName("CampusLayers")
+                layersAnchor.enabled = false
+                stageOrigin.addChild(layersAnchor)
+                layerOverlay.attach(stageOrigin, layersAnchor)
                 val detailsAnchor = attachments.entity(BUILDING_DETAILS_ATTACHMENT_ID)
                     ?: throw IllegalStateException("Missing $BUILDING_DETAILS_ATTACHMENT_ID attachment")
                 detailsAnchor.setName("BuildingDetails")

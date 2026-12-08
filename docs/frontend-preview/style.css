@@ -2,3 +2,16 @@
 
 /* Spatial control sizing preview */
 .bar nav button { min-height: 56px; min-width: 76px; }
+
+.stage{position:relative}
+.layer-panel{position:absolute;right:30px;top:30px;z-index:5;width:min(390px,calc(100% - 40px));padding:22px;background:#f8fafdf7;backdrop-filter:blur(12px)}
+.layer-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.layer-head h2{font-size:20px;margin:0 0 3px}
+.layer-panel h3{font-size:13px;color:var(--red);font-weight:600;margin:18px 0 6px}
+.layer-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.layer-row span{display:grid;gap:3px}
+.layer-row b{font-size:15px;font-weight:600}
+.layer-row small,.layer-status small{font-size:11px;color:#697780}
+.layer-row input{width:20px;height:20px;accent-color:var(--blue)}
+.layer-status{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;font-size:13px}
+.layer-panel p{margin:14px 0 0;font-size:11px;line-height:1.5;color:#697780}
