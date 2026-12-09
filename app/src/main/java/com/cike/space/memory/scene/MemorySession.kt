@@ -19,6 +19,9 @@ data class MemorySession(
         if (transitioning) this else if (id == selectedId) copy(galleryVisible = false, photoVisible = true, photoMenuVisible = false) else copy(pendingId = id, photoMenuVisible = false)
     fun returnToEntry(): MemorySession =
         if (!immersive || transitioning) this else copy(returning = true)
+    /** A Stage lifecycle boundary invalidates every transient selection/transition. */
+    fun resetForStageExit(galleryVisible: Boolean): MemorySession =
+        MemorySession(galleryVisible = galleryVisible)
     fun cancel(): MemorySession = copy(pendingId = null, returning = false)
     fun commit(): MemorySession = when {
         returning -> MemorySession()

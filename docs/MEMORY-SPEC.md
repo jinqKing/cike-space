@@ -23,9 +23,10 @@
 | 图库 | 同一个 MemoryGalleryPanel，全部/附近/时间/地点 | M1/M2 |
 | 漫游 | 选择移动目标、确认/取消；连续移动后置 | M3 |
 | 照片 | 显隐、原片/立体、景深；只启用实际能力 | M2/M4 |
-| 环境 | 时间/季节/天气/环境音，未支持则禁用对应项 | M5 |
+| 环境 | 2D地图/3D校园/通用背景；白天/黄昏/夜晚 | M2；季节/天气/环境音后置 |
 | 定位 | 返回当前照片的拍摄点；未定位时禁用 | M3 |
 无常驻「下一张」；在图库选择任意照片，系统判断目标位置，复用传送。原六项能力作为规划；调试版只展示已可用的控件，分阶段未实现的控件不占常驻位置，不用无效回调伪装功能。若后续自动淡出 Bar，必须有明确唤出机制，退出一直可达。
+M2 环境切换复用已有资产：2D 使用 `yanyuan-flat.glb`，3D 使用 `yanyuan-v1-pico-runtime.glb`。照片 GPS 命中燕园时默认以拍摄点进入 3D；无 GPS 或不在燕园时默认通用背景，但仍可手动浏览燕园 2D/3D。手动选择环境不写入、不推断照片 GPS；定位/漫游仅对真实有效的燕园坐标开放。
 照片固定在世界坐标；图库打开时不得为了排版平移真实锚定照片。默认保留拍摄画面完整比例、适当距离、可读日期/地点。深度可调，原始照片永远可恢复。
 
 ## 4. 空间转换与漫游
@@ -72,4 +73,11 @@ M0 解析与数据契约（现有基础，核验而非重写）→ M1 图库＋�
 优先做 M1 和可独立验证的 M2；M3/M4 并行小实验但不阻塞 M1。详细任务见 MEMORY-IMPLEMENTATION.md。所有原生 UI 优先 PICO 原生控件，设计预览只是参考。
 
 ## 8. Volumetric M1 接入（2026-12-08）
-当前正式入口为 HomeVolume。底栏「回忆」→「图库」及 GPS 照片标记；点击照片仅显示原片详情，M2 进入回忆空间尚未启用。图库使用原生响应式 AttachmentPanel，原始照片与示例分离，无 GPS 不捏造地点。详见 SEARCH-MEMORY-INTEGRATION-DRAFT.md。
+当前正式入口为 HomeVolume。底栏「回忆」→「图库」及 GPS 照片标记；照片详情可进入独立 Memory Stage。图库使用原生响应式 AttachmentPanel，原始照片与示例分离，无 GPS 不捏造地点。详见 SEARCH-MEMORY-INTEGRATION-DRAFT.md。
+
+## 9. M2 Full Space 场景与窗口显隐（2026-12-08）
+- Memory 使用 `StageStyle.Full`。按 PICO 官方定义，Full 会关闭真实环境 VST，因此不能把「保留真实房间透视」当作 Full 的兜底；若产品要显示真实房间，应另行选择 Mixed/Progressive，并重新验收整体体验。
+- 当前 Full 的通用兜底使用 MemorySkybox 虚拟背景，不创建六面墙/地板/天花板的近距离房间。无 GPS、GPS 不在燕园范围、GLB 缺失或加载失败时，只展示通用背景与照片，不虚构拍摄位置；燕园 GLB 仅在 GPS 匹配且加载成功时启用。
+- `mainApp` 持有跨 WindowContainer / Stage 的 `memoryStageOpen` 状态。Memory Stage onstage 时 `HomeVolume` 将 `CampusStage.visible` 设为 false；Stage 关闭（应用内「沙盘」或系统关闭/返回）后恢复。HomeVolume 不清空图库、当前照片或分组选择，返回时恢复原图库详情与沙盘状态。
+- Stage 的容器状态使用当前 SDK 的 `LocalSpatialContainerStateManager.isOnstage` 监听；`openStage` 成功回调作为即时隐藏信号，容器状态用于覆盖系统关闭路径。
+- 本轮模拟器验证仅覆盖编译、单元测试、安装与进程启动；空间背景视觉、Stage 开关交互、真实头显舒适度及 SpatialML NPU 仍须在 PICO 真机验收。

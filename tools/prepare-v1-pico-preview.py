@@ -1,5 +1,7 @@
-"""Offline single-LOD PICO compatibility preview from the verified V1 GLB (no Meshopt).
-Preserves source positions, per-instance colors, and tabletop projection. Does not overwrite V1.
+"""Offline single-LOD PICO runtime GLB from the verified V1 source (no Meshopt).
+Preserves source positions, per-instance colors, and tabletop projection. Uses float32 RGBA
+vertex colors because the PICO 6.3 Assimp loader does not dequantize normalized U8 COLOR_0.
+Does not overwrite V1 or the earlier preview artifact.
 """
 import json, struct, pathlib, mmap, collections, hashlib, math, sys
 import numpy as np
@@ -44,12 +46,12 @@ def emit(key):
  b=batches.pop(key,None)
  if not b:return
  ps,ns,cs,is_,nv=b
- p=np.concatenate(ps).astype('<f4'); n=np.concatenate(ns).astype('<f4'); c=np.concatenate(cs).astype('u1'); ind=np.concatenate(is_).astype('<u4')
+ p=np.concatenate(ps).astype('<f4'); n=np.concatenate(ns).astype('<f4'); c=np.concatenate(cs).astype('<f4'); ind=np.concatenate(is_).astype('<u4')
  mi=key
  if mi not in matmap:
   m=dict(g['materials'][mi]);m.pop('extensions',None)
   matmap[mi]=len(scene['materials']); scene['materials'].append(m)
- attrs={'POSITION':accessor(p,'VEC3',5126,34962,True),'NORMAL':accessor(n,'VEC3',5126,34962),'COLOR_0':accessor(c,'VEC3',5121,34962,normalized=True)}
+ attrs={'POSITION':accessor(p,'VEC3',5126,34962,True),'NORMAL':accessor(n,'VEC3',5126,34962),'COLOR_0':accessor(c,'VEC4',5126,34962)}
  mesh=len(scene['meshes']); scene['meshes'].append({'primitives':[{'attributes':attrs,'indices':accessor(ind,'SCALAR',5125,34963),'material':matmap[mi],'mode':4}]})
  scene['nodes'][0]['children'].append(len(scene['nodes']));scene['nodes'].append({'mesh':mesh,'name':f'Material {mi} batch {mesh}'})
  counts['vertices']+=len(p);counts['triangles']+=len(ind)//3
@@ -104,7 +106,8 @@ for node in chosen:
    pp=(rotate(rot[i],p*sc[i])+trans[i])*scale+offset
    normal_scale=np.maximum(np.abs(sc[i]/decode),1e-8)
    nn=rotate(rot[i],n/normal_scale); nn/=np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-8)
-   cc=np.clip(vcolor*colors[i,:3]*255,0,255).round().astype(np.uint8)
+   rgb=np.clip(vcolor*colors[i,:3],0,1).astype(np.float32)
+   cc=np.concatenate((rgb,np.ones((len(rgb),1),np.float32)),axis=1)
    add(pr.get('material',0),pp.astype(np.float32),nn.astype(np.float32),cc,idx)
 for key in list(batches):emit(key)
 scene['buffers']=[{'byteLength':cursor}]

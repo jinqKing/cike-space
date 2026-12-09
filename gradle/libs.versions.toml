@@ -10,6 +10,7 @@ annotation = "1.7.0"
 appcompat = "1.6.1"
 exifInterface = "1.4.2"
 activityCompose = "1.10.1"
+litert = "1.0.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -18,6 +19,9 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 spatial-core = { group = "com.pico.spatial.core", name = "core" }
+spatial-ml-securemr = { group = "com.pico.spatial.ml", name = "securemr" }
+spatial-ml-readback = { group = "com.pico.spatial.ml", name = "readback" }
+litert = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "litert" }
 spatial-foundation = { group = "com.pico.spatial.foundation", name = "foundation" }
 spatial-ui-platform = { group = "com.pico.spatial.ui", name = "platform" }
 spatial-ui-foundation = { group = "com.pico.spatial.ui", name = "foundation" }

@@ -49,19 +49,21 @@ Default build (recommended for a clean clone):
 
 The default APK uses the small flat-campus asset and synthetic debug schedule. It does not require private photos or the large 3D model package.
 
-Optional local 3D preview (requires the separately supplied local files under `assets/debug/campus/`):
+Optional local PICO runtime model (requires the separately supplied local asset):
 
 ```bash
-./gradlew :app:assembleDebug -PincludeCampus3d=true
+./gradlew :app:assembleDebug -PrequireBundledCampusAssets=true
 ```
 
-The opt-in property adds `assets/debug/` only to the debug asset source set. The build fails with a clear message if the preview model is missing. Release builds do not include these debug-only models. To activate the in-app preview in a debuggable installation, create the marker file in the app's private files directory:
+Place `yanyuan-v1-pico-runtime.glb` at `assets/bundled-private/campus/`. When present, Gradle automatically packages `assets/bundled-private/` into the APK; `-PrequireBundledCampusAssets=true` is an optional fail-fast check. The asset is local-only and ignored by Git. A clean clone without it still builds and uses the neutral virtual-sky fallback in Memory Stage.
+
+The main Campus Stage's optional 3D preview additionally requires a marker file in the debuggable app's private files directory:
 
 ```bash
 adb shell run-as com.cike.space touch files/preview-v1-3d
 ```
 
-Without both the build-time asset and the marker file, the app falls back to the flat map.
+Memory Stage does not require this marker; it lazily loads the PICO runtime GLB only when a selected photo has GPS inside the Yanyuan boundary. See [3D-ASSETS.md](3D-ASSETS.md) for model generation and distribution boundaries.
 
 ## Photo parser QA (optional)
 

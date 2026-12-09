@@ -1,0 +1,397 @@
+{
+  "contractVersion": 1,
+  "packageName": "com.cike.space",
+  "components": [
+    {
+      "contractId": "entity:e97b964d1bb6b772",
+      "semanticAnchor": "e97b964d1bb6b772",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/campus/CampusStage.kt",
+        "line": 387,
+        "endLine": 387,
+        "symbol": "CampusStage"
+      },
+      "semanticId": "campus.map",
+      "label": "燕园校园沙盘",
+      "runtimeSelector": {
+        "semanticId": "campus.map"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "root",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:04deeaf17eaa458f",
+      "semanticAnchor": "04deeaf17eaa458f",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/campus/CampusStage.kt",
+        "line": 406,
+        "endLine": 406,
+        "symbol": "CampusStage"
+      },
+      "semanticId": "campus.timeline",
+      "label": "校园时间轴",
+      "runtimeSelector": {
+        "semanticId": "campus.timeline"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "timeAnchor",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:39dfdc866722b18e",
+      "semanticAnchor": "39dfdc866722b18e",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/campus/CampusStage.kt",
+        "line": 414,
+        "endLine": 414,
+        "symbol": "CampusStage"
+      },
+      "semanticId": "campus.toolbar",
+      "label": "校园操作栏",
+      "runtimeSelector": {
+        "semanticId": "campus.toolbar"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "toolbarAnchor",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:e04e9d8b6c74e762",
+      "semanticAnchor": "e04e9d8b6c74e762",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/campus/CampusStage.kt",
+        "line": 422,
+        "endLine": 422,
+        "symbol": "CampusStage"
+      },
+      "semanticId": "campus.layers",
+      "label": "校园图层面板",
+      "runtimeSelector": {
+        "semanticId": "campus.layers"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "layersAnchor",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:e58e3f1d3755c438",
+      "semanticAnchor": "e58e3f1d3755c438",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/campus/CampusStage.kt",
+        "line": 430,
+        "endLine": 430,
+        "symbol": "CampusStage"
+      },
+      "semanticId": "campus.search",
+      "label": "校园搜索面板",
+      "runtimeSelector": {
+        "semanticId": "campus.search"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "searchAnchor",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:0aa324e6a5d8a8a4",
+      "semanticAnchor": "0aa324e6a5d8a8a4",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/campus/CampusStage.kt",
+        "line": 441,
+        "endLine": 441,
+        "symbol": "CampusStage"
+      },
+      "semanticId": "campus.gallery",
+      "label": "回忆图库面板",
+      "runtimeSelector": {
+        "semanticId": "campus.gallery"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "galleryEntity",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:eca134ae6d982cb2",
+      "semanticAnchor": "eca134ae6d982cb2",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/campus/CampusStage.kt",
+        "line": 452,
+        "endLine": 452,
+        "symbol": "CampusStage"
+      },
+      "semanticId": "campus.building-details",
+      "label": "建筑详情面板",
+      "runtimeSelector": {
+        "semanticId": "campus.building-details"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "detailsAnchor",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:f84d4291a3875b41",
+      "semanticAnchor": "f84d4291a3875b41",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/campus/CampusStage.kt",
+        "line": 479,
+        "endLine": 479,
+        "symbol": "CampusStage"
+      },
+      "semanticId": "campus.account",
+      "label": "校园账户面板",
+      "runtimeSelector": {
+        "semanticId": "campus.account"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "accountAnchor",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:a6a6472de990bde5",
+      "semanticAnchor": "a6a6472de990bde5",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/memory/scene/MemoryStage.kt",
+        "line": 456,
+        "endLine": 456,
+        "symbol": "MemoryStage"
+      },
+      "semanticId": "memory.stage",
+      "label": "回忆空间",
+      "runtimeSelector": {
+        "semanticId": "memory.stage"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "root",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:6b9a22e6ee85aee3",
+      "semanticAnchor": "6b9a22e6ee85aee3",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/memory/scene/MemoryStage.kt",
+        "line": 468,
+        "endLine": 468,
+        "symbol": "MemoryStage"
+      },
+      "semanticId": "memory.gallery",
+      "label": "回忆图库",
+      "runtimeSelector": {
+        "semanticId": "memory.gallery"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "gallery",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:1ba3b4525c499c85",
+      "semanticAnchor": "1ba3b4525c499c85",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/memory/scene/MemoryStage.kt",
+        "line": 479,
+        "endLine": 479,
+        "symbol": "MemoryStage"
+      },
+      "semanticId": "memory.photo",
+      "label": "当前回忆照片",
+      "runtimeSelector": {
+        "semanticId": "memory.photo"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "photo",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:2cb277a5bff9ec07",
+      "semanticAnchor": "2cb277a5bff9ec07",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/memory/scene/MemoryStage.kt",
+        "line": 494,
+        "endLine": 494,
+        "symbol": "MemoryStage"
+      },
+      "semanticId": "memory.toolbar",
+      "label": "回忆空间工具栏",
+      "runtimeSelector": {
+        "semanticId": "memory.toolbar"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "bar",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:f2e0adf4e4304c44",
+      "semanticAnchor": "f2e0adf4e4304c44",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/memory/scene/MemoryStage.kt",
+        "line": 505,
+        "endLine": 505,
+        "symbol": "MemoryStage"
+      },
+      "semanticId": "memory.photo-options",
+      "label": "照片设置面板",
+      "runtimeSelector": {
+        "semanticId": "memory.photo-options"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "options",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:05704cea9de9b609",
+      "semanticAnchor": "05704cea9de9b609",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/memory/scene/MemoryStage.kt",
+        "line": 516,
+        "endLine": 516,
+        "symbol": "MemoryStage"
+      },
+      "semanticId": "memory.roam",
+      "label": "校园漫游面板",
+      "runtimeSelector": {
+        "semanticId": "memory.roam"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "roam",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    },
+    {
+      "contractId": "entity:a3186943d9609db9",
+      "semanticAnchor": "a3186943d9609db9",
+      "kind": "entity",
+      "source": {
+        "file": "app/src/main/java/com/cike/space/memory/scene/MemoryStage.kt",
+        "line": 527,
+        "endLine": 527,
+        "symbol": "MemoryStage"
+      },
+      "semanticId": "memory.environment",
+      "label": "回忆环境设置面板",
+      "runtimeSelector": {
+        "semanticId": "memory.environment"
+      },
+      "stateSources": [
+        "value"
+      ],
+      "actions": [],
+      "binding": {
+        "kind": "spatial",
+        "ownerExpression": "environment",
+        "sdkComponentDeclaration": true,
+        "sdkActionRegistration": true
+      }
+    }
+  ],
+  "unresolved": []
+}

@@ -1,5 +1,6 @@
 package com.cike.space.content
 
+import android.widget.Toast
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import com.cike.space.campus.CampusStage
@@ -9,19 +10,30 @@ import com.cike.space.memory.location.CampusLocationResolver
 import com.cike.space.memory.location.CampusLocation
 import com.cike.space.memory.location.CampusLocalPosition
 import com.cike.space.memory.marker.memoryMapGroups
+import com.cike.space.memory.scene.MemoryStageContract
 import com.cike.space.memory.ui.rememberMemoryLibrary
+import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
+import com.pico.spatial.ui.platform.containers.OpenStageResult
+import com.pico.spatial.ui.platform.containers.StageStyle
+import com.pico.spatial.ui.platform.ability.UpperLimbRenderMode
 import java.util.UUID
 import kotlin.math.cos
+import kotlinx.coroutines.launch
 
-/** Volumetric map with the shared library; M1 never enters a Stage. */
+/** M1 campus tabletop; selected original photos enter the shared Full Space Memory Stage. */
 @Composable
-fun HomeVolume() {
+fun HomeVolume(
+    campusVisible: Boolean = true,
+    onMemoryStageOpened: () -> Unit = {},
+) {
     var accountOpen by remember { mutableStateOf(false) }
     var galleryOpen by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<UUID?>(null) }
     var groupIds by remember { mutableStateOf<Set<UUID>?>(null) }
     var filter by remember { mutableStateOf(GalleryFilter.ALL) }
     val context = LocalContext.current
+    val navigator = LocalSpatialNavigator.current
+    val scope = rememberCoroutineScope()
     val projection = remember(context) { runCatching { readFlatCampusProjection(context) }.getOrNull() }
     val resolver = remember(projection) {
         CampusLocationResolver { lat, lon ->
@@ -39,8 +51,25 @@ fun HomeVolume() {
     val samples = rememberDemoPhotos()
     val groups = remember(library.records, projection) { projection?.let { memoryMapGroups(library.records, it) }.orEmpty() }
     fun closeGallery() { galleryOpen = false; selected = null; groupIds = null }
+    fun enterMemory(ids: List<UUID>) {
+        scope.launch {
+            val result = navigator.openStage(
+                MemoryStageContract.STAGE_ID,
+                StageStyle.Full,
+                MemoryStageContract.bundleFor(ids),
+                UpperLimbRenderMode.Default,
+            )
+            when (result) {
+                // Keep the gallery/detail selection alive while the Volumetric Map is hidden.
+                // It is restored automatically when the Full Space Stage closes.
+                OpenStageResult.Allowed -> onMemoryStageOpened()
+                OpenStageResult.NotAllowed -> Toast.makeText(context, "当前空间状态暂不允许进入回忆空间", Toast.LENGTH_LONG).show()
+                is OpenStageResult.Error -> Toast.makeText(context, "回忆空间打开失败：${result.reason}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     CampusStage(
-        visible = true, memoryMode = galleryOpen, accountOpen = accountOpen,
+        visible = campusVisible, memoryMode = galleryOpen, accountOpen = accountOpen,
         onAccount = { accountOpen = it; if (it) closeGallery() },
         onMemory = { if (galleryOpen) closeGallery() else { accountOpen = false; galleryOpen = true } },
         memoryGroups = groups, selectedMemoryId = selected,
@@ -54,8 +83,14 @@ fun HomeVolume() {
         galleryContent = {
             val record = (library.records + samples).firstOrNull { it.id == selected }
             if (record != null) {
-                MemoryPhotoDetail(record, samples.any { it.id == selected }, projection,
-                    onBack = { selected = null }, onClose = ::closeGallery)
+                MemoryPhotoDetail(
+                    record,
+                    samples.any { it.id == selected },
+                    projection,
+                    onBack = { selected = null },
+                    onClose = ::closeGallery,
+                    onEnterMemory = { if (library.records.any { it.id == record.id }) enterMemory(listOf(record.id)) },
+                )
             } else {
                 MemoryGalleryPanel(
                     records = library.records.filter { groupIds?.contains(it.id) ?: true },

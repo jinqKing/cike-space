@@ -22,7 +22,12 @@ import com.pico.spatial.ui.design.stereoImage.StereoImage
 import com.pico.spatial.ui.design.stereoImage.TextureLayout
 
 @Composable
-internal fun SpatialPhotoPanel(record: MemoryRecord, original: PhotoImageResult, stereo: PhotoImageResult) {
+internal fun SpatialPhotoPanel(
+    record: MemoryRecord,
+    original: PhotoImageResult,
+    stereo: PhotoImageResult,
+    campusMode: MemoryCampusMode,
+) {
     Column(
         Modifier.background(Color(0xF6F8FAFC), RoundedCornerShape(18.dp)).padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -32,14 +37,27 @@ internal fun SpatialPhotoPanel(record: MemoryRecord, original: PhotoImageResult,
             if (stereo is PhotoImageResult.Ready) {
                 val aspect = (stereo.bitmap.width / 2f) / stereo.bitmap.height
                 val w = minOf(616f, 366f * aspect)
-                StereoImage(bitmap = stereo.bitmap.asImageBitmap(), textureLayout = TextureLayout.SideBySide,
-                    modifier = Modifier.size(w.dp, (w / aspect).dp))
+                StereoImage(
+                    bitmap = stereo.bitmap.asImageBitmap(),
+                    textureLayout = TextureLayout.SideBySide,
+                    modifier = Modifier.size(w.dp, (w / aspect).dp),
+                )
             } else {
                 PhotoBitmap(original, record.originalFilename, Modifier.matchParentSize())
             }
         }
         Text(record.originalFilename, color = Color(0xFF26323E), maxLines = 1)
-        Text((record.metadata.capturedAt?.local?.toLocalDate()?.toString() ?: "时间未知") +
-            (if (stereo is PhotoImageResult.Ready) " · 立体照片" else " · 原片") + " · 照片沉浸空间（非实景）", color = Color(0xFF65747F), fontSize = 13.sp)
+        val environmentLabel = when (campusMode) {
+            MemoryCampusMode.MAP_2D -> "燕园 2D 地图"
+            MemoryCampusMode.CAMPUS_3D -> "燕园 3D 环境"
+            MemoryCampusMode.NEUTRAL -> "通用环境"
+        }
+        Text(
+            (record.metadata.capturedAt?.local?.toLocalDate()?.toString() ?: "时间未知") +
+                (if (stereo is PhotoImageResult.Ready) " · 立体照片" else " · 原片") +
+                " · $environmentLabel",
+            color = Color(0xFF65747F),
+            fontSize = 13.sp,
+        )
     }
 }

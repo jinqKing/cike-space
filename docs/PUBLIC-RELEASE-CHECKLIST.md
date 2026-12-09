@@ -59,3 +59,12 @@ This audit found no obvious credentials or personal contact data in the scanned 
 - Private main commit `079b86e` pushed; remote LFS object downloaded and `git lfs fsck HEAD` passed in a fresh clone. The historical `box.usdz` was committed before LFS migration and remains in old history; no history rewrite was performed.
 - A clean remote clone built all 42 tasks from scratch at the project level using the installed toolchain and shared dependency cache (`--offline`). All 8 unit tests passed. APK: 35,891,551 bytes; flat GLB SHA-256 matched the original. No private photo/large model packaged.
 - Remaining engineering validation: separate-computer/cold-cache build and PICO spatial-device acceptance. The legal/provenance gates listed in the historical report were subsequently closed by owner confirmation on 2026-12-07.
+
+## 2026-12-09 pre-push audit
+
+- [x] Inspected the exact outgoing branch and worktree. `main` had no incoming commits and 7 local commits ahead of `origin/main`; preserve all existing public history and do not force-push.
+- [x] Scanned the exact staged text tree and all reachable Git history (16 commits) for private-key markers, common cloud/GitHub/Slack tokens, secret assignments, Chinese mobile numbers, email addresses, private IPv4 addresses and machine-specific Windows paths. No matches were found. All reachable commit author/committer identities use GitHub noreply addresses. Pattern scanning is a safeguard, not a guarantee.
+- [x] The 27,733,680-byte Depth Anything V2 Small LiteRT dynamic-INT8/FP32-interface model is tracked with Git LFS. Its upstream Apache-2.0 license and model provenance are recorded in `THIRD_PARTY_NOTICES.md` and `LICENSE-SCOPE.md`; the full license text is retained under `app/src/main/assets/licenses/`.
+- [x] The 54.2 MB Yanyuan PICO runtime GLB, scene metadata and local build receipts remain ignored and local-only. Only the explanatory `assets/bundled-private/campus/README.md` is staged; no photos, EXIF samples, QA screenshots, local credentials or device-specific configuration are staged.
+- [x] Restored the public-repository hygiene rules in `AGENTS.md`; removed the Lenovo temporary screenshot paths from public implementation documentation.
+- [x] `git diff --cached --check` passed after staging cleanup. Git LFS object integrity is checked against the resulting commit before push.

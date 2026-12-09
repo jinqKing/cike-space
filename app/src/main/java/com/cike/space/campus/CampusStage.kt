@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pico.spatial.core.ecs.AttachmentPanelComponent
+import com.pico.spatial.core.ecs.AccessibilityComponent
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.InteractableComponent
@@ -55,6 +56,7 @@ import com.pico.spatial.ui.foundation.content.AttachmentPanelStyle
 import com.pico.spatial.ui.foundation.content.SpatialView
 import com.pico.spatial.ui.foundation.content.attachmentPanelComponent
 import com.pico.spatial.ui.foundation.content.panelSize
+import com.pico.spatial.ui.foundation.content.setAccessibilityActions
 import com.pico.spatial.ui.foundation.layout.requiredDepth
 import com.pico.spatial.ui.foundation.layout.zOffset
 import com.pico.spatial.ui.geometry.Offset3D
@@ -114,7 +116,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     // Opt-in developer preview. Keep the 2D production path and existing map coordinates.
     val v1Preview = remember(context, preview) {
         preview && context.filesDir.resolve("preview-v1-3d").isFile &&
-            context.assets.list("campus").orEmpty().contains("yanyuan-v1-pico-preview.glb")
+            context.assets.list("campus").orEmpty().contains("yanyuan-v1-pico-runtime.glb")
     }
     val schedule = remember(context, preview) { CampusScheduleSample.load(context, preview) }
     val timeline = remember { CampusTimeline().apply { if (preview) showPreview(schedule.startDate, schedule.startMinute) } }
@@ -178,6 +180,17 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
             layerOverlay.setOpen(false)
             onAccount(false)
         }
+    }
+    LaunchedEffect(layersOpen, searchOpen, memoryMode, accountOpen, campus.selectedBuilding, visible, preferences.showTimeline, galleryContent) {
+        campus.updateAccessibilityState(
+            visible = visible,
+            layersOpen = layersOpen,
+            searchOpen = searchOpen,
+            galleryOpen = visible && memoryMode && galleryContent != null,
+            accountOpen = visible && accountOpen,
+            selectedBuildingName = campus.selectedBuilding?.name,
+            timelineVisible = preferences.showTimeline,
+        )
     }
     LaunchedEffect(searchOpen, visible) { searchOverlay.setOpen(visible && searchOpen) }
     LaunchedEffect(memoryMode, visible) { galleryOverlay.setOpen(visible && memoryMode && galleryContent != null) }
@@ -365,9 +378,13 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
             val started = System.nanoTime()
             try {
                 val map = readCampusMap(context)
-                val model = Entity.loadSuspend(if (v1Preview) "asset://campus/yanyuan-v1-pico-preview.glb" else CAMPUS_ASSET)
+                val model = Entity.loadSuspend(if (v1Preview) "asset://campus/yanyuan-v1-pico-runtime.glb" else CAMPUS_ASSET)
                 val stageOrigin = Entity()
                 val root = Entity().apply { setName(CAMPUS_NAME) }
+                root.components.set(AccessibilityComponent(label = "燕园校园沙盘", value = if (visible) "可见" else "已隐藏").apply {
+                    isAccessibilityElement = true
+                })
+                content.setAccessibilityActions(root, semanticId = "campus.map") { }
                 campus.bind(stageOrigin)
                 stageOrigin.addChild(root)
                 root.addChild(model)
@@ -383,30 +400,56 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     setName("CampusTimeline")
                     components.set(timePanel)
                 }
+                timeAnchor.components.set(AccessibilityComponent(label = "校园时间轴", value = if (visible && preferences.showTimeline) "可见" else "已隐藏").apply {
+                    isAccessibilityElement = true
+                })
+                content.setAccessibilityActions(timeAnchor, semanticId = "campus.timeline") { }
                 val toolbarAnchor = Entity().apply {
                     setName("CampusToolbar")
                     components.set(toolbarPanel)
                 }
+                toolbarAnchor.components.set(AccessibilityComponent(label = "校园操作栏", value = if (visible) "可见" else "已隐藏").apply {
+                    isAccessibilityElement = true
+                })
+                content.setAccessibilityActions(toolbarAnchor, semanticId = "campus.toolbar") { }
                 val layersAnchor = attachments.entity(CAMPUS_LAYERS_ATTACHMENT_ID)
                     ?: throw IllegalStateException("Missing $CAMPUS_LAYERS_ATTACHMENT_ID attachment")
                 layersAnchor.setName("CampusLayers")
                 layersAnchor.enabled = false
+                layersAnchor.components.set(AccessibilityComponent(label = "校园图层面板", value = "已关闭").apply {
+                    isAccessibilityElement = true
+                })
+                content.setAccessibilityActions(layersAnchor, semanticId = "campus.layers") { }
                 stageOrigin.addChild(layersAnchor)
                 layerOverlay.attach(stageOrigin, layersAnchor)
                 val searchAnchor = attachments.entity(CAMPUS_SEARCH_ATTACHMENT_ID) ?: error("Missing search attachment")
                 searchAnchor.setName("CampusSearch")
+                searchAnchor.components.set(AccessibilityComponent(label = "校园搜索面板", value = "已关闭").apply {
+                    isAccessibilityElement = true
+                })
+                content.setAccessibilityActions(searchAnchor, semanticId = "campus.search") { }
                 stageOrigin.addChild(searchAnchor)
                 searchOverlay.attach(stageOrigin, searchAnchor)
+                var galleryAnchor: Entity? = null
                 if (galleryContent != null) {
-                    val galleryAnchor = attachments.entity(CAMPUS_GALLERY_ATTACHMENT_ID) ?: error("Missing gallery attachment")
-                    galleryAnchor.setName("MemoryGallery")
-                    stageOrigin.addChild(galleryAnchor)
-                    galleryOverlay.attach(stageOrigin, galleryAnchor)
+                    val galleryEntity = attachments.entity(CAMPUS_GALLERY_ATTACHMENT_ID) ?: error("Missing gallery attachment")
+                    galleryAnchor = galleryEntity
+                    galleryEntity.setName("MemoryGallery")
+                    galleryEntity.components.set(AccessibilityComponent(label = "回忆图库面板", value = "已关闭").apply {
+                        isAccessibilityElement = true
+                    })
+                    content.setAccessibilityActions(galleryEntity, semanticId = "campus.gallery") { }
+                    stageOrigin.addChild(galleryEntity)
+                    galleryOverlay.attach(stageOrigin, galleryEntity)
                 }
                 val detailsAnchor = attachments.entity(BUILDING_DETAILS_ATTACHMENT_ID)
                     ?: throw IllegalStateException("Missing $BUILDING_DETAILS_ATTACHMENT_ID attachment")
                 detailsAnchor.setName("BuildingDetails")
                 detailsAnchor.enabled = false
+                detailsAnchor.components.set(AccessibilityComponent(label = "建筑详情面板", value = "未选择建筑").apply {
+                    isAccessibilityElement = true
+                })
+                content.setAccessibilityActions(detailsAnchor, semanticId = "campus.building-details") { }
                 if (volumetric) {
                     // Use the same native viewer-facing rule as the building bubbles.
                     detailsAnchor.components.set(LookAtComponent().apply {
@@ -430,8 +473,29 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     enabled = false
                     components.set(accountPanel)
                 }
+                accountAnchor.components.set(AccessibilityComponent(label = "校园账户面板", value = "已关闭").apply {
+                    isAccessibilityElement = true
+                })
+                content.setAccessibilityActions(accountAnchor, semanticId = "campus.account") { }
                 stageOrigin.addChild(accountAnchor)
                 accountOverlay.attach(stageOrigin, accountAnchor)
+                campus.bindAccessibilityOwners(
+                    root = root,
+                    timeline = timeAnchor,
+                    toolbar = toolbarAnchor,
+                    layers = layersAnchor,
+                    search = searchAnchor,
+                    gallery = galleryAnchor,
+                    details = detailsAnchor,
+                    account = accountAnchor,
+                    visible = visible,
+                    layersOpen = layersOpen,
+                    searchOpen = searchOpen,
+                    galleryOpen = visible && memoryMode && galleryContent != null,
+                    accountOpen = visible && accountOpen,
+                    selectedBuildingName = campus.selectedBuilding?.name,
+                    timelineVisible = preferences.showTimeline,
+                )
                 content.addEntity(stageOrigin)
                 campus.attach(root, map, timeAnchor, toolbarAnchor, detailsAnchor) { point ->
                     val stagePoint = content.convertPosition(
@@ -470,6 +534,61 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
 
     private var stageOrigin: Entity? = null
     private var visible = true
+    private var accessibilityOwners: Map<String, Entity> = emptyMap()
+
+    fun bindAccessibilityOwners(
+        root: Entity,
+        timeline: Entity,
+        toolbar: Entity,
+        layers: Entity,
+        search: Entity,
+        gallery: Entity?,
+        details: Entity,
+        account: Entity,
+        visible: Boolean,
+        layersOpen: Boolean,
+        searchOpen: Boolean,
+        galleryOpen: Boolean,
+        accountOpen: Boolean,
+        selectedBuildingName: String?,
+        timelineVisible: Boolean,
+    ) {
+        accessibilityOwners = buildMap {
+            put("map", root)
+            put("timeline", timeline)
+            put("toolbar", toolbar)
+            put("layers", layers)
+            put("search", search)
+            gallery?.let { put("gallery", it) }
+            put("details", details)
+            put("account", account)
+        }
+        updateAccessibilityState(visible, layersOpen, searchOpen, galleryOpen, accountOpen, selectedBuildingName, timelineVisible)
+    }
+
+    fun updateAccessibilityState(
+        visible: Boolean,
+        layersOpen: Boolean,
+        searchOpen: Boolean,
+        galleryOpen: Boolean,
+        accountOpen: Boolean,
+        selectedBuildingName: String?,
+        timelineVisible: Boolean,
+    ) {
+        setAccessibilityValue("map", if (visible) "可见" else "已隐藏")
+        setAccessibilityValue("timeline", if (visible && timelineVisible) "可见" else "已隐藏")
+        setAccessibilityValue("toolbar", if (visible) "可见" else "已隐藏")
+        setAccessibilityValue("layers", if (!visible) "已隐藏" else if (layersOpen) "已打开" else "已关闭")
+        setAccessibilityValue("search", if (!visible) "已隐藏" else if (searchOpen) "已打开" else "已关闭")
+        setAccessibilityValue("gallery", if (!visible) "已隐藏" else if (galleryOpen) "已打开" else "已关闭")
+        setAccessibilityValue("details", selectedBuildingName ?: "未选择建筑")
+        setAccessibilityValue("account", if (!visible) "已隐藏" else if (accountOpen) "已打开" else "已关闭")
+    }
+
+    private fun setAccessibilityValue(key: String, value: String) {
+        accessibilityOwners[key]?.components?.get(AccessibilityComponent::class.java)?.value = value
+    }
+
     fun setVisible(value: Boolean) {
         visible = value
         model?.enabled = value

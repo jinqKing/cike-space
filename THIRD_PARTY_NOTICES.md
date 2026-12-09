@@ -17,3 +17,17 @@ The 18 project-local Skills under `.agents/skills/` declare Apache-2.0 in their 
 ## Dependencies
 
 AndroidX, Kotlin, Gradle and other build/runtime dependencies retain their upstream licenses. They are resolved through Gradle rather than republished as SDK binaries in this repository. The Gradle Wrapper is part of the standard Gradle distribution (Apache-2.0). The optional map generator uses Pillow, NumPy and mapbox-earcut; install their dependencies separately.
+
+
+## Depth Anything V2 Small (LiteRT/TFLite)
+
+The bundled `app/src/main/assets/spatial-photo/depth-anything-v2-small.tflite` is the `depth_anything_v2_small_wi8_afp32.tflite` dynamic-INT8-weights / FP32-interface export published by LiteRT Community:
+
+- Model export and file provenance: https://huggingface.co/litert-community/depth-anything-v2-small
+- Upstream checkpoint: `depth-anything/Depth-Anything-V2-Small-hf`, revision `5426e4f0f36572d16453bbda7a8389317b1bef99`.
+- Original project and model authors: Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Xiaogang Xu, Jiashi Feng and Hengshuang Zhao; https://github.com/DepthAnything/Depth-Anything-V2
+- License: Apache-2.0. The accompanying `app/src/main/assets/licenses/DEPTH-ANYTHING-APACHE-2.0.txt` retains the license text. The upstream project's larger Base/Large/Giant variants have different, non-commercial terms; this repository includes only the Small variant.
+- The model produces relative depth, not calibrated metric distance. It is used locally on-device; user photos are not uploaded by this feature.
+- Bundled file size: 27,733,680 bytes. SHA-256: `f74509422e4a9270a354b249a9193abdd4903354be63701262238a7f4b869611`.
+
+The TFLite export is distributed under the upstream Small-model Apache-2.0 terms, not under Cike's root license as an original model. Preserve this notice and the accompanying license when redistributing the app or model asset.

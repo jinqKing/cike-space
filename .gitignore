@@ -62,6 +62,8 @@ local.properties
 # Optional campus 3D assets: local-only and excluded from public Git/default APK
 /assets/debug/campus/*
 !/assets/debug/campus/README.md
+/assets/bundled-private/campus/*
+!/assets/bundled-private/campus/README.md
 /assets/vendor-unreviewed/*
 !/assets/vendor-unreviewed/README.md
 

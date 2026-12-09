@@ -25,4 +25,22 @@ class MemorySessionTest {
         assertEquals(second, switching.commit().selectedId)
         assertEquals(initial, entered.returnToEntry().commit())
     }
+
+    @Test fun stageExitClearsSelectionAndTransientState() {
+        val selected = MemorySession().select(UUID.randomUUID()).commit()
+            .setStereo(true).togglePhotoMenu()
+        assertTrue(selected.immersive)
+        assertTrue(selected.stereoEnabled)
+        val reset = selected.resetForStageExit(galleryVisible = false)
+        assertEquals(MemorySession(galleryVisible = false), reset)
+        assertNull(reset.selectedId)
+        assertNull(reset.pendingId)
+        assertFalse(reset.returning)
+        assertFalse(reset.photoMenuVisible)
+        assertFalse(reset.stereoEnabled)
+
+        val pending = MemorySession().select(UUID.randomUUID())
+        assertTrue(pending.transitioning)
+        assertEquals(MemorySession(galleryVisible = true), pending.resetForStageExit(galleryVisible = true))
+    }
 }
