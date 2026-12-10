@@ -301,3 +301,12 @@ Memory 可以通过 Mock CampusLocationResolver 完成独立开发。
 
 ## 11. 当前主线入口更新（2026-12-08）
 Campus Map 使用 DefaultWindowContainer / Volumetric，HomeVolume 挂载现有 CampusStage（仅内部实现类名）。Memory Album 的 M1 图库、原片详情与 GPS 标记在该 Volume 内完成；Memory Space 已注册独立 Full Stage。Main 统一控制 CampusStage 显隐，进入 Memory 时隐藏沙盘，关闭 Stage 后恢复并保留图库选择。旧 HomeStage 保留作为实验参考，不是正式启动路径。Full Stage 的无 GPS/模型失败兜底使用虚拟天空背景；真实环境透视需选择 Mixed/Progressive，不与 Full 混用。
+
+
+## Campus data and tuning (2026-12-10)
+
+`CampusStage` owns the selected campus scene and delegates public data work to `CampusDataRepository`. The repository refreshes the campus registry and public event index, fetches the selected campus's GeoJSON parts from the fixed CIKE HTTPS origin, and persists successful campus snapshots under app cache storage. Yanyuan has a bundled offline map/event snapshot; other campuses require a successful first network load and are then cached. The school/campus selection is stored by `CampusSelectionPreferences`, separate from display-only `SpacePreferences`.
+
+`CampusMapParser` converts GeoJSON buildings, roads, water, greenery and sports polygons into lightweight PICO meshes and building hit geometry. Yanyuan uses its packaged flat GLB by default and automatically switches to the local PICO runtime GLB when that private asset is explicitly included in a build.
+
+`SpaceTuningStore` stores debug model/panel/activity-bubble scale values, exports a versioned JSON profile and loads an optional profile copied into APK assets by the Gradle `spaceTuningFile` property. The private 54.2 MB PICO GLB is opt-in and excluded from default builds.

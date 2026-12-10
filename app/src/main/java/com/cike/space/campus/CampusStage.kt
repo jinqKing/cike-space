@@ -74,6 +74,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.key
 import com.cike.space.core.location.FlatMapPoint
 import com.cike.space.memory.marker.MemoryMapGroup
@@ -81,12 +83,39 @@ import com.cike.space.memory.marker.MemoryMapTransition
 import com.cike.space.memory.marker.MemoryMapThumbnail
 
 private const val TAG = "CikeYanyuan"
-private const val CAMPUS_NAME = "YanyuanTabletop"
+private const val CAMPUS_NAME = "CampusTabletop"
 private const val CAMPUS_ASSET = "asset://campus/yanyuan-flat.glb"
 private const val BUILDING_DETAILS_ATTACHMENT_ID = "building_details"
 private const val CAMPUS_LAYERS_ATTACHMENT_ID = "campus_layers"
 private const val CAMPUS_SEARCH_ATTACHMENT_ID = "campus_search"
 private const val CAMPUS_GALLERY_ATTACHMENT_ID = "campus_gallery"
+private const val CAMPUS_ACCOUNT_ATTACHMENT_ID = "campus_account"
+private const val CAMPUS_SELECTOR_ATTACHMENT_ID = "campus_selector"
+
+private fun createCampusVectorMapEntity(map: CampusMap): Entity {
+    val root = Entity().apply { setName("CampusVectorMap") }
+    map.renderLayers.forEach { layer ->
+        if (layer.vertices.isEmpty() || layer.triangles.isEmpty()) return@forEach
+        val mesh = MeshResource.createWithMeshModel(
+            MeshModel(layer.vertices, layer.triangles),
+            name = "Campus layer ${layer.name}",
+        )
+        val color = layer.color
+        val material = UnlitMaterial.create().apply {
+            setBaseColor(Color4(
+                ((color shr 16) and 0xff) / 255f,
+                ((color shr 8) and 0xff) / 255f,
+                (color and 0xff) / 255f,
+                ((color ushr 24) and 0xff) / 255f,
+            ))
+        }
+        root.addChild(Entity().apply {
+            setName("CampusLayer:${layer.name}")
+            components.set(ModelComponent(mesh, material))
+        })
+    }
+    return root
+}
 
 @Composable
 fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onAccount: (Boolean) -> Unit, onMemory: () -> Unit,
@@ -99,37 +128,103 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     val context = LocalContext.current
     val density = LocalDensity.current
     val lengths = LocalPhysicalLengthConverter.current
-    val campus = remember(volumetric) { TabletopModel(volumetric) }
+    val preferences = remember(context) { SpacePreferences(context) }
+    val campusPreferences = remember(context) { com.cike.space.core.preferences.CampusSelectionPreferences(context) }
+    val tuning = remember(context) { com.cike.space.core.preferences.SpaceTuningStore(context) }
+    val repository = remember(context) { CampusDataRepository(context) }
+    val bundledCatalog = remember(repository) { repository.bundledCatalog() }
+    var catalog by remember { mutableStateOf(bundledCatalog) }
+    var selectedCampus by remember { mutableStateOf(bundledCatalog.defaultCampus()) }
+    var bundle by remember { mutableStateOf(repository.bundledYanyuanBundle()) }
+    var selectorOpen by remember { mutableStateOf(false) }
+    var loadingCampusId by remember { mutableStateOf<String?>(null) }
+    var campusError by remember { mutableStateOf<String?>(null) }
+    val preview = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+    val yanyuanRuntimeAvailable = remember(context) {
+        context.assets.list("campus").orEmpty().contains("yanyuan-v1-pico-runtime.glb")
+    }
+    var map by remember(context) { mutableStateOf(readCampusMap(context)) }
+    val schedule = remember(selectedCampus.id, bundle.eventsJson, map.buildings) {
+        CampusScheduleSample.fromEvents(bundle.eventsJson, map.buildings.map { it.name }, bundle.eventsSource)
+    }
+    val timeline = remember(selectedCampus.id) { CampusTimeline() }
+    var showCourses by remember { mutableStateOf(true) }
+    var showActivities by remember { mutableStateOf(true) }
+    val counts = filterBuildingCountsByLayers(
+        schedule.counts(timeline.selected), showCourses = showCourses, showActivities = showActivities,
+    )
+    val campus = remember(volumetric, selectedCampus.id) { TabletopModel(volumetric) }
     var layersOpen by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
     val searchOverlay = remember(volumetric) { LayerOverlay(volumetric) }
     val galleryOverlay = remember(volumetric) { LayerOverlay(volumetric) }
-    fun closeGallery() { if (memoryMode && galleryContent != null) onMemory() }
-    val openSearch: () -> Unit = { closeGallery(); layersOpen = false; onAccount(false); campus.dismissBuilding(); searchOpen = true }
-    val openLayers: () -> Unit = { closeGallery(); searchOpen = false; onAccount(false); campus.dismissBuilding(); layersOpen = true }
-    val openAccount: () -> Unit = { closeGallery(); searchOpen = false; layersOpen = false; campus.dismissBuilding(); onAccount(true) }
-    val toggleMemory: () -> Unit = { searchOpen = false; layersOpen = false; onAccount(false); campus.dismissBuilding(); onMemory() }
-    var showCourses by remember { mutableStateOf(true) }
-    var showActivities by remember { mutableStateOf(true) }
     val layerOverlay = remember(volumetric) { LayerOverlay(volumetric) }
-    val preview = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
-    // Opt-in developer preview. Keep the 2D production path and existing map coordinates.
-    val v1Preview = remember(context, preview) {
-        preview && context.filesDir.resolve("preview-v1-3d").isFile &&
-            context.assets.list("campus").orEmpty().contains("yanyuan-v1-pico-runtime.glb")
-    }
-    val schedule = remember(context, preview) { CampusScheduleSample.load(context, preview) }
-    val timeline = remember { CampusTimeline().apply { if (preview) showPreview(schedule.startDate, schedule.startMinute) } }
-    val counts = filterBuildingCountsByLayers(
-        schedule.counts(timeline.selected), showCourses = showCourses, showActivities = showActivities,
-    )
-    val preferences = remember(context) { SpacePreferences(context) }
+    val campusSelectorOverlay = remember(volumetric) { LayerOverlay(volumetric) }
     val accountOverlay = remember(volumetric) { LayerOverlay(volumetric) }
     val scope = rememberCoroutineScope()
     val gesture = remember { GestureSettle() }
-    val target = remember {
-        TargetEntity.any { it.getName() == CAMPUS_NAME }
+    val memoryAvailable = selectedCampus.id == "yanyuan" && galleryContent != null
+    fun closeGallery() { if (memoryMode && galleryContent != null) onMemory() }
+    val openSearch: () -> Unit = { closeGallery(); selectorOpen = false; campusSelectorOverlay.setOpen(false); layersOpen = false; onAccount(false); campus.dismissBuilding(); searchOpen = true }
+    val openLayers: () -> Unit = { closeGallery(); selectorOpen = false; campusSelectorOverlay.setOpen(false); searchOpen = false; onAccount(false); campus.dismissBuilding(); layersOpen = true }
+    val openAccount: () -> Unit = { closeGallery(); selectorOpen = false; campusSelectorOverlay.setOpen(false); searchOpen = false; layersOpen = false; campus.dismissBuilding(); onAccount(true) }
+    val openCampusSelector: () -> Unit = { closeGallery(); searchOpen = false; layersOpen = false; onAccount(false); campus.dismissBuilding(); campusError = null; selectorOpen = true }
+    val toggleMemory: () -> Unit = { searchOpen = false; layersOpen = false; selectorOpen = false; onAccount(false); campus.dismissBuilding(); if (memoryAvailable) onMemory() }
+    val target = remember { TargetEntity.any { it.getName() == CAMPUS_NAME } }
+
+    LaunchedEffect(Unit) {
+        catalog = repository.refreshCatalog()
+        val savedCampus = catalog.campus(campusPreferences.selectedCampusId)?.takeIf { it.mapAvailable } ?: catalog.defaultCampus()
+        loadingCampusId = savedCampus.id
+        runCatching {
+            val loaded = repository.loadCampusBundle(savedCampus)
+            val parsedMap = if (savedCampus.id == "yanyuan") readCampusMap(context)
+                else withContext(Dispatchers.Default) { CampusMapParser.parse(savedCampus, loaded.mapGeoJson) }
+            loaded to parsedMap
+        }
+            .onSuccess { (loaded, parsedMap) ->
+                map = parsedMap
+                bundle = loaded
+                selectedCampus = savedCampus
+                campusPreferences.setCampus(savedCampus.id)
+            }
+            .onFailure { failure ->
+                Log.w(TAG, "Could not restore saved campus ${savedCampus.id}; keeping bundled Yanyuan", failure)
+                campusPreferences.setCampus("yanyuan")
+                if (savedCampus.id == "yanyuan") runCatching { repository.bundledYanyuanBundle() }.onSuccess { bundle = it }
+            }
+        loadingCampusId = null
     }
+
+    fun selectCampus(option: CampusOption) {
+        if (loadingCampusId != null || !option.mapAvailable) return
+        if (option.id == selectedCampus.id) { selectorOpen = false; return }
+        scope.launch {
+            loadingCampusId = option.id
+            campusError = null
+            try {
+                val nextBundle = repository.loadCampusBundle(option)
+                val nextMap = if (option.id == "yanyuan") readCampusMap(context)
+                    else withContext(Dispatchers.Default) { CampusMapParser.parse(option, nextBundle.mapGeoJson) }
+                map = nextMap
+                bundle = nextBundle
+                selectedCampus = option
+                campusPreferences.setCampus(option.id)
+                selectorOpen = false
+                if (memoryMode && galleryContent != null) onMemory()
+            } catch (failure: Exception) {
+                campusError = failure.message ?: "校区数据加载失败，请检查网络后重试。"
+                Log.w(TAG, "Campus switch failed: ${option.id}", failure)
+            } finally {
+                loadingCampusId = null
+            }
+        }
+    }
+
+    LaunchedEffect(tuning.values.modelScale, campus) { campus.setModelScaleFactor(tuning.values.modelScale) }
+    LaunchedEffect(tuning.values.panelScale, campus) { campus.setPanelScaleFactor(tuning.values.panelScale) }
+    val panelScale = tuning.values.panelScale
+    val bubbleScale = tuning.values.bubbleScale
     val timePanel = attachmentPanelComponent(
         size = panelSize(1000.dp, 116.dp),
         alignment = AttachmentPanelComponent.Alignment.CENTER,
@@ -139,6 +234,8 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         alignment = AttachmentPanelComponent.Alignment.CENTER,
     ) { PicoTheme {
         BottomActionBar(
+            campusLabel = selectedCampus.displayName,
+            onCampusSelector = openCampusSelector,
             onReset = campus::reset,
             onAccount = openAccount,
             onLayers = openLayers,
@@ -147,21 +244,18 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
             memoryMode = memoryMode,
             onMemory = toggleMemory,
             joined = preferences.showTimeline,
+            memoryAvailable = memoryAvailable,
         )
     } }
-    val accountPanel = attachmentPanelComponent(
-        style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 28.dp),
-        size = panelSize(510.dp, 600.dp),
-        alignment = AttachmentPanelComponent.Alignment.CENTER,
-    ) { PicoTheme {
-        AccountPanel(preferences, "北京大学 · 燕园", "开发版", { onAccount(false) }) {
-            Image(painterResource(R.drawable.cike_brand_mark), contentDescription = "此课", modifier = Modifier.size(36.dp))
-        }
-    } }
+    val accountPanelSize = panelSize(510.dp, 600.dp)
     val detailsPanelSize = panelSize(420.dp, 240.dp)
     val layersPanelSize = panelSize(500.dp, 500.dp)
     val searchPanelSize = panelSize(500.dp, 500.dp)
     val galleryPanelSize = panelSize(480.dp, 438.dp)
+    val campusSelectorPanelSize = panelSize(620.dp, 680.dp)
+    LaunchedEffect(timePanel, toolbarPanel, campus) {
+        if (!volumetric) campus.updateAttachmentPanels(timePanel, toolbarPanel)
+    }
     fun metres(delta: Offset3D): Vector3 = with(density) {
         Vector3(
             lengths.dpToLength(delta.x.toDp(), LengthUnit.Meters),
@@ -171,34 +265,38 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     }
 
     DisposableEffect(campus) {
-        onDispose { accountOverlay.detach(); layerOverlay.detach(); searchOverlay.detach(); galleryOverlay.detach(); campus.close() }
+        onDispose { accountOverlay.detach(); layerOverlay.detach(); searchOverlay.detach(); galleryOverlay.detach(); campusSelectorOverlay.detach(); campus.close() }
     }
     LaunchedEffect(visible) {
         campus.setVisible(visible)
         if (!visible) {
             layersOpen = false
+            selectorOpen = false
             layerOverlay.setOpen(false)
+            campusSelectorOverlay.setOpen(false)
             onAccount(false)
         }
     }
-    LaunchedEffect(layersOpen, searchOpen, memoryMode, accountOpen, campus.selectedBuilding, visible, preferences.showTimeline, galleryContent) {
+    LaunchedEffect(layersOpen, searchOpen, memoryMode, accountOpen, selectorOpen, campus.selectedBuilding, visible, preferences.showTimeline, galleryContent) {
         campus.updateAccessibilityState(
             visible = visible,
             layersOpen = layersOpen,
             searchOpen = searchOpen,
-            galleryOpen = visible && memoryMode && galleryContent != null,
+            galleryOpen = visible && memoryMode && memoryAvailable,
             accountOpen = visible && accountOpen,
+            selectorOpen = visible && selectorOpen,
             selectedBuildingName = campus.selectedBuilding?.name,
             timelineVisible = preferences.showTimeline,
         )
     }
     LaunchedEffect(searchOpen, visible) { searchOverlay.setOpen(visible && searchOpen) }
-    LaunchedEffect(memoryMode, visible) { galleryOverlay.setOpen(visible && memoryMode && galleryContent != null) }
+    LaunchedEffect(selectorOpen, visible) { campusSelectorOverlay.setOpen(visible && selectorOpen) }
+    LaunchedEffect(memoryMode, visible, memoryAvailable) { galleryOverlay.setOpen(visible && memoryMode && memoryAvailable) }
     LaunchedEffect(memoryTransition) { campus.setMemoryTransition(memoryTransition) }
-    if (visible && memoryMode && campus.markersReady) {
+    if (visible && memoryMode && memoryAvailable && campus.markersReady) {
         memoryGroups.forEach { group ->
             key(group.key, selectedMemoryId) {
-                val panel = attachmentPanelComponent(style = AttachmentPanelStyle(backgroundMaterial = Material.None), size = panelSize(124.dp, 104.dp), alignment = AttachmentPanelComponent.Alignment.CENTER) {
+                val panel = attachmentPanelComponent(style = AttachmentPanelStyle(backgroundMaterial = Material.None), size = panelSize(124.dp * bubbleScale, 104.dp * bubbleScale), alignment = AttachmentPanelComponent.Alignment.CENTER) {
                     PicoTheme { MemoryMapThumbnail(group, group.records.any { it.id == selectedMemoryId }) { onMemoryGroup(group) } }
                 }
                 DisposableEffect(campus, group.key, panel) {
@@ -211,11 +309,11 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     if (visible && !memoryMode && campus.markersReady) {
         counts.forEach { count ->
             key(count.building) {
-                val panel = attachmentPanelComponent(style = AttachmentPanelStyle(backgroundMaterial = Material.None), size = panelSize((if (volumetric) 207 else 148).dp, (if (volumetric) 78 else 56).dp), alignment = AttachmentPanelComponent.Alignment.CENTER) {
+                val panel = attachmentPanelComponent(style = AttachmentPanelStyle(backgroundMaterial = Material.None), size = panelSize((if (volumetric) 207 else 148).dp * bubbleScale, (if (volumetric) 78 else 56).dp * bubbleScale), alignment = AttachmentPanelComponent.Alignment.CENTER) {
                     PicoTheme { BuildingBubble(count, campus.selectedBuilding?.name == count.building, if (volumetric) 1.4f else 1f) { campus.selectByName(count.building) } }
                 }
                 DisposableEffect(campus, count.building, panel) {
-                    val marker = campus.addScheduleMarker(count, panel, lengths.dpToLength((if (volumetric) 207 else 148).dp, LengthUnit.Meters), lengths.dpToLength((if (volumetric) 78 else 56).dp, LengthUnit.Meters))
+                    val marker = campus.addScheduleMarker(count, panel, lengths.dpToLength((if (volumetric) 207 else 148).dp * bubbleScale, LengthUnit.Meters), lengths.dpToLength((if (volumetric) 78 else 56).dp * bubbleScale, LengthUnit.Meters))
                     onDispose { marker?.let(campus::removeScheduleMarker) }
                 }
                 LaunchedEffect(count) { campus.updateScheduleCount(count) }
@@ -224,6 +322,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     }
     LaunchedEffect(accountOpen) {
         accountOverlay.setOpen(accountOpen)
+        if (accountOpen) { selectorOpen = false; campusSelectorOverlay.setOpen(false) }
         if (accountOpen) {
             layersOpen = false
             layerOverlay.setOpen(false)
@@ -231,6 +330,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     }
     LaunchedEffect(layersOpen) {
         layerOverlay.setOpen(layersOpen)
+        if (layersOpen) { selectorOpen = false; campusSelectorOverlay.setOpen(false) }
         if (layersOpen && accountOpen) onAccount(false)
     }
     LaunchedEffect(preferences.showTimeline) { campus.setTimelineVisible(preferences.showTimeline) }
@@ -245,7 +345,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         try {
             Log.i(TAG, "Panel head tracking: ${provider.start()}")
             while (isActive) {
-                provider.latestData?.hmdPose?.position?.let { campus.updateViewer(it); accountOverlay.updateViewer(it); layerOverlay.updateViewer(it); searchOverlay.updateViewer(it); galleryOverlay.updateViewer(it) }
+                provider.latestData?.hmdPose?.position?.let { campus.updateViewer(it); accountOverlay.updateViewer(it); layerOverlay.updateViewer(it); searchOverlay.updateViewer(it); galleryOverlay.updateViewer(it); campusSelectorOverlay.updateViewer(it) }
                 delay(80L)
             }
         } catch (cancelled: CancellationException) { throw cancelled }
@@ -257,10 +357,12 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         Toolbar(followViewpoints = ViewPoint.All, focusable = true, contentConfiguration = ToolbarDefaults.contentConfiguration(enableMaterial = false, backgroundColor = CampusDesign.Panel, cornerSize = 28.dp, contentPadding = PaddingValues(0.dp))) {
             Column(Modifier.clip(RoundedCornerShape(28.dp)).background(CampusDesign.Panel)) {
                 if (preferences.showTimeline) {
-                    Box(Modifier.size(1000.dp, 116.dp)) { TimelinePanel(timeline, schedule) }
+                    Box(Modifier.size(1000.dp * panelScale, 116.dp * panelScale)) { TimelinePanel(timeline, schedule) }
                 }
-                Box(Modifier.size(1000.dp, 96.dp)) {
+                Box(Modifier.size(1000.dp * panelScale, 96.dp * panelScale)) {
                     BottomActionBar(
+                        campusLabel = selectedCampus.displayName,
+                        onCampusSelector = openCampusSelector,
                         onReset = campus::reset,
                         onAccount = openAccount,
                         onLayers = openLayers,
@@ -269,7 +371,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                         memoryMode = memoryMode,
                         onMemory = toggleMemory,
                         joined = preferences.showTimeline,
-                        memoryAvailable = galleryContent != null,
+                        memoryAvailable = memoryAvailable,
                     )
                 }
             }
@@ -286,6 +388,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
             .requiredDepth(lengths.lengthToDp(6f, LengthUnit.Meters))
     }
 
+    key(selectedCampus.id) {
     SpatialView(
         modifier = sceneModifier
             .pointerInput(campus, density, lengths) {
@@ -340,6 +443,23 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                 alignment = AttachmentPanelComponent.Alignment.CENTER,
             ) { PicoTheme { if (memoryMode) galleryContent() } }
             AttachmentPanel(
+                id = CAMPUS_SELECTOR_ATTACHMENT_ID,
+                style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 26.dp),
+                size = campusSelectorPanelSize,
+                alignment = AttachmentPanelComponent.Alignment.CENTER,
+            ) {
+                PicoTheme {
+                    if (selectorOpen) CampusSelectorPanel(
+                        catalog = catalog,
+                        selectedCampusId = selectedCampus.id,
+                        loadingCampusId = loadingCampusId,
+                        errorMessage = campusError,
+                        onSelect = ::selectCampus,
+                        onClose = { selectorOpen = false },
+                    )
+                }
+            }
+            AttachmentPanel(
                 id = CAMPUS_LAYERS_ATTACHMENT_ID,
                 style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 26.dp),
                 size = layersPanelSize,
@@ -356,6 +476,18 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                 }
             }
             AttachmentPanel(
+                id = CAMPUS_ACCOUNT_ATTACHMENT_ID,
+                style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 28.dp),
+                size = accountPanelSize,
+                alignment = AttachmentPanelComponent.Alignment.CENTER,
+            ) { PicoTheme {
+                AccountPanel(
+                    preferences = preferences, campusName = selectedCampus.displayName, version = "开发版",
+                    onClose = { onAccount(false) }, debugToolsAvailable = preview, tuning = tuning,
+                    dataStatus = "地图 ${bundle.mapSource} · 活动 ${bundle.eventsSource}", dataUpdatedAt = bundle.generatedAt.ifBlank { "—" },
+                ) { Image(painterResource(R.drawable.cike_brand_mark), contentDescription = "此课", modifier = Modifier.size(36.dp)) }
+            } }
+            AttachmentPanel(
                 id = BUILDING_DETAILS_ATTACHMENT_ID,
                 style = AttachmentPanelStyle(backgroundMaterial = Material.None, cornerRadius = 22.dp),
                 size = detailsPanelSize,
@@ -367,7 +499,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                             building = building,
                             items = schedule.active(timeline.selected).filter { row -> row.building == building.name },
                             sampleLabel = schedule.label,
-                            preview = preview,
+                            preview = schedule.label == "模拟数据",
                             onClose = campus::dismissBuilding,
                         )
                     }
@@ -377,18 +509,22 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         initial = { content, attachments ->
             val started = System.nanoTime()
             try {
-                val map = readCampusMap(context)
-                val model = Entity.loadSuspend(if (v1Preview) "asset://campus/yanyuan-v1-pico-runtime.glb" else CAMPUS_ASSET)
+                val useYanyuan3d = selectedCampus.id == "yanyuan" && yanyuanRuntimeAvailable
+                val model = if (selectedCampus.id == "yanyuan") {
+                    Entity.loadSuspend(if (useYanyuan3d) "asset://campus/yanyuan-v1-pico-runtime.glb" else CAMPUS_ASSET)
+                } else {
+                    createCampusVectorMapEntity(map)
+                }
                 val stageOrigin = Entity()
                 val root = Entity().apply { setName(CAMPUS_NAME) }
-                root.components.set(AccessibilityComponent(label = "燕园校园沙盘", value = if (visible) "可见" else "已隐藏").apply {
+                root.components.set(AccessibilityComponent(label = "${selectedCampus.schoolName} · ${selectedCampus.name}校园沙盘", value = if (visible) "可见" else "已隐藏").apply {
                     isAccessibilityElement = true
                 })
                 content.setAccessibilityActions(root, semanticId = "campus.map") { }
                 campus.bind(stageOrigin)
                 stageOrigin.addChild(root)
                 root.addChild(model)
-                val sortedCount = if (v1Preview) 0 else CampusHudLayer.placeMapBehindUi(model)
+                val sortedCount = if (useYanyuan3d) 0 else CampusHudLayer.placeMapBehindUi(model)
                 Log.i(TAG, "HUD render ordering: $sortedCount campus renderables")
                 val boardShape = ShapeResource.createBox(map.size)
                     .offsetByTranslation(Vector3(0f, map.size.y / 2, 0f))
@@ -430,6 +566,16 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                 content.setAccessibilityActions(searchAnchor, semanticId = "campus.search") { }
                 stageOrigin.addChild(searchAnchor)
                 searchOverlay.attach(stageOrigin, searchAnchor)
+                val campusSelectorAnchor = attachments.entity(CAMPUS_SELECTOR_ATTACHMENT_ID)
+                    ?: error("Missing $CAMPUS_SELECTOR_ATTACHMENT_ID attachment")
+                campusSelectorAnchor.setName("CampusSelector")
+                campusSelectorAnchor.enabled = false
+                campusSelectorAnchor.components.set(AccessibilityComponent(label = "学校与校区选择面板", value = "已关闭").apply {
+                    isAccessibilityElement = true
+                })
+                content.setAccessibilityActions(campusSelectorAnchor, semanticId = "campus.selector") { }
+                stageOrigin.addChild(campusSelectorAnchor)
+                campusSelectorOverlay.attach(stageOrigin, campusSelectorAnchor)
                 var galleryAnchor: Entity? = null
                 if (galleryContent != null) {
                     val galleryEntity = attachments.entity(CAMPUS_GALLERY_ATTACHMENT_ID) ?: error("Missing gallery attachment")
@@ -468,17 +614,18 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     toolbarAnchor.components.remove(AttachmentPanelComponent::class.java)
                 }
                 stageOrigin.addChild(detailsAnchor)
-                val accountAnchor = Entity().apply {
-                    setName("CampusAccount")
-                    enabled = false
-                    components.set(accountPanel)
-                }
+                val accountAnchor = attachments.entity(CAMPUS_ACCOUNT_ATTACHMENT_ID)
+                    ?: error("Missing $CAMPUS_ACCOUNT_ATTACHMENT_ID attachment")
+                accountAnchor.setName("CampusAccount")
+                accountAnchor.enabled = false
                 accountAnchor.components.set(AccessibilityComponent(label = "校园账户面板", value = "已关闭").apply {
                     isAccessibilityElement = true
                 })
                 content.setAccessibilityActions(accountAnchor, semanticId = "campus.account") { }
                 stageOrigin.addChild(accountAnchor)
                 accountOverlay.attach(stageOrigin, accountAnchor)
+                campus.bindAttachmentAnchors(timeAnchor, toolbarAnchor)
+                campus.bindPanelScaleTargets(listOfNotNull(timeAnchor, toolbarAnchor, layersAnchor, searchAnchor, campusSelectorAnchor, galleryAnchor, detailsAnchor, accountAnchor))
                 campus.bindAccessibilityOwners(
                     root = root,
                     timeline = timeAnchor,
@@ -486,13 +633,15 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                     layers = layersAnchor,
                     search = searchAnchor,
                     gallery = galleryAnchor,
+                    campusSelector = campusSelectorAnchor,
                     details = detailsAnchor,
                     account = accountAnchor,
                     visible = visible,
                     layersOpen = layersOpen,
                     searchOpen = searchOpen,
-                    galleryOpen = visible && memoryMode && galleryContent != null,
+                    galleryOpen = visible && memoryMode && memoryAvailable,
                     accountOpen = visible && accountOpen,
+                    selectorOpen = visible && selectorOpen,
                     selectedBuildingName = campus.selectedBuilding?.name,
                     timelineVisible = preferences.showTimeline,
                 )
@@ -514,7 +663,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                 Log.i(TAG, "Stage view corner=$viewCorner origin=${stageOrigin.convertPositionTo(Vector3.ZERO, null)} " +
                     "campusLocal=${root.components[TransformComponent::class.java]?.position} " +
                     "campusWorld=${root.convertPositionTo(Vector3.ZERO, null)} bounds=${root.getVisualBounds(null)}")
-                Log.i(TAG, "${if (v1Preview) "V1 3D preview" else "Flat map"} ready: ${map.size}, importMs=${(System.nanoTime() - started) / 1_000_000}")
+                Log.i(TAG, "${selectedCampus.displayName} ${if (useYanyuan3d) "PICO 3D" else if (selectedCampus.id == "yanyuan") "bundled flat map" else "online vector map"} ready: ${map.size}, buildings=${map.buildings.size}, importMs=${(System.nanoTime() - started) / 1_000_000}")
                 Log.i(TAG, "Stage controls ready: ${map.buildings.size} buildings, timeline attached")
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -524,6 +673,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
             }
         },
     )
+    }
 }
 
 private class GestureSettle(var settle: Job? = null)
@@ -543,6 +693,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
         layers: Entity,
         search: Entity,
         gallery: Entity?,
+        campusSelector: Entity,
         details: Entity,
         account: Entity,
         visible: Boolean,
@@ -550,6 +701,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
         searchOpen: Boolean,
         galleryOpen: Boolean,
         accountOpen: Boolean,
+        selectorOpen: Boolean,
         selectedBuildingName: String?,
         timelineVisible: Boolean,
     ) {
@@ -560,10 +712,11 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
             put("layers", layers)
             put("search", search)
             gallery?.let { put("gallery", it) }
+            put("campusSelector", campusSelector)
             put("details", details)
             put("account", account)
         }
-        updateAccessibilityState(visible, layersOpen, searchOpen, galleryOpen, accountOpen, selectedBuildingName, timelineVisible)
+        updateAccessibilityState(visible, layersOpen, searchOpen, galleryOpen, accountOpen, selectorOpen, selectedBuildingName, timelineVisible)
     }
 
     fun updateAccessibilityState(
@@ -572,6 +725,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
         searchOpen: Boolean,
         galleryOpen: Boolean,
         accountOpen: Boolean,
+        selectorOpen: Boolean,
         selectedBuildingName: String?,
         timelineVisible: Boolean,
     ) {
@@ -581,6 +735,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
         setAccessibilityValue("layers", if (!visible) "已隐藏" else if (layersOpen) "已打开" else "已关闭")
         setAccessibilityValue("search", if (!visible) "已隐藏" else if (searchOpen) "已打开" else "已关闭")
         setAccessibilityValue("gallery", if (!visible) "已隐藏" else if (galleryOpen) "已打开" else "已关闭")
+        setAccessibilityValue("campusSelector", if (!visible) "已隐藏" else if (selectorOpen) "已打开" else "已关闭")
         setAccessibilityValue("details", selectedBuildingName ?: "未选择建筑")
         setAccessibilityValue("account", if (!visible) "已隐藏" else if (accountOpen) "已打开" else "已关闭")
     }
@@ -620,7 +775,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     }
     fun addScheduleMarker(count: BuildingCounts, panel: AttachmentPanelComponent, width: Float, height: Float): Entity? {
         val name = count.building
-        val building = map?.buildings?.singleOrNull { it.name == name } ?: return null
+        val building = map?.buildings?.firstOrNull { it.name == name } ?: return null
         val origin = stageOrigin ?: return null
         val marker = Entity().apply {
             setName("ScheduleBubble:$name")
@@ -720,7 +875,8 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     private val footprint get() = map?.size ?: Vector3.ZERO
     private var viewer = Vector3(0f, 1.65f, 0f)
     private val initialPosition get() = if (volumetric) Vector3(0f, -0.28f, 0f) else defaultPosition
-    private val initialScale get() = if (volumetric) 0.98f else 1f
+    private var tuningScale = 1f
+    private val initialScale get() = (if (volumetric) 0.98f else 1f) * tuningScale
     private var position = initialPosition
     private var yaw = 0f
     private var scale = initialScale
@@ -729,6 +885,44 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     private var attachedTable: TableSurface? = null
     private var tables = emptyList<TableSurface>()
     private var tappedAt: Long? = null
+    private var panelScaleTargets: List<Entity> = emptyList()
+    private var panelScaleFactor = 1f
+
+    fun bindAttachmentAnchors(time: Entity, toolbar: Entity) {
+        timeAnchor = time
+        toolbarAnchor = toolbar
+    }
+
+    fun updateAttachmentPanels(time: AttachmentPanelComponent, toolbar: AttachmentPanelComponent) {
+        if (volumetric) return
+        timeAnchor?.components?.set(time)
+        toolbarAnchor?.components?.set(toolbar)
+    }
+
+    fun bindPanelScaleTargets(anchors: List<Entity>) {
+        panelScaleTargets = anchors
+        applyPanelScale()
+    }
+
+    fun setPanelScaleFactor(value: Float) {
+        panelScaleFactor = value.coerceIn(0.75f, 1.35f)
+        applyPanelScale()
+    }
+
+    private fun applyPanelScale() {
+        val scale = Vector3(panelScaleFactor, panelScaleFactor, panelScaleFactor)
+        panelScaleTargets.forEach { anchor ->
+            anchor.components[TransformComponent::class.java]?.setScaleVector(scale)
+        }
+    }
+
+    fun setModelScaleFactor(value: Float) {
+        val next = value.coerceIn(0.65f, 1.45f)
+        if (kotlin.math.abs(next - tuningScale) < 0.0005f) return
+        scale = (scale * next / tuningScale).coerceIn(0.38f, if (volumetric) 0.98f * next else 1.6f * next)
+        tuningScale = next
+        applyPose()
+    }
 
     fun bind(origin: Entity) {
         stageOrigin = origin
@@ -746,7 +940,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
     ) {
         model = root
         map = campusMap
-        buildingNames = campusMap.buildings.map { it.name }
+        buildingNames = campusMap.buildings.map { it.name }.distinct()
         mapPoint = toMapPoint
         timeAnchor = time
         time.enabled = timelineVisible
@@ -787,7 +981,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
                 (position.z + delta.z).coerceIn(-3f, -0.55f))
         }
         if (yawDelta.isFinite()) yaw = (yaw + yawDelta) % 360f
-        if (scaleRatio.isFinite()) scale = (scale * scaleRatio).coerceIn(0.38f, if (volumetric) 0.98f else 1.6f)
+        if (scaleRatio.isFinite()) scale = (scale * scaleRatio).coerceIn(0.38f, if (volumetric) 0.98f * tuningScale else 1.6f * tuningScale)
         applyPose()
     }
 
@@ -941,6 +1135,7 @@ internal class TabletopModel(private val volumetric: Boolean = false) {
         scheduleMarkers.clear()
         highlight = null
         selectedBuilding = null
+        panelScaleTargets = emptyList()
         map = null
         mapPoint = null
         timeAnchor = null

@@ -1,3 +1,5 @@
-# CIKE Space 组件预览
+# Frontend preview
 
-直接双击 index.html，无需构建、服务或网络。总览、气泡、详情、时间轴和 Bar 分开验收。此为对话内预览的重建，地图、时间、课程、天气均为 Mock；3D 切换仅示意，不加载真实 GLB；正式 UI 必须使用 PICO 原生控件。品牌图标与配色为此课项目内的品牌资产；预览不依赖其他本地仓库或绝对路径。布局与组件约束见 ../FRONTEND-SPEC-2D-STAGE.md。
+This is a static, visual-only mock. It contains no live data and does not represent real campus events. The preview includes the shared sandbox, timeline, campus selector and developer tuning panel. The campus selector and tuning controls are Mock fixtures; the Android app is the source of truth for persistence, network fallback and file export.
+
+Open `index.html` in a local browser. Region coverage is recorded in `region-index.json`.

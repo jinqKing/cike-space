@@ -1,14 +1,17 @@
+import org.gradle.api.tasks.Copy
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
 }
 
-// The approved local campus model is packaged into the APK when present. It is
-// intentionally kept out of public Git; a clone without it uses the neutral fallback.
+// The local campus model is packaged only by explicit opt-in. It is intentionally
+// kept out of public Git; a clone without it uses the lightweight flat-map fallback.
 val bundledCampusAssets = rootProject.file("assets/bundled-private")
 val hasBundledCampus = bundledCampusAssets.resolve("campus/yanyuan-v1-pico-runtime.glb").isFile
-if (providers.gradleProperty("requireBundledCampusAssets").orNull?.toBoolean() == true) {
+val requireBundledCampus = providers.gradleProperty("requireBundledCampusAssets").orNull?.toBoolean() == true
+val includeBundledCampus = requireBundledCampus || providers.gradleProperty("includeBundledCampusAssets").orNull?.toBoolean() == true
+if (includeBundledCampus) {
     require(hasBundledCampus) {
         "The local Yanyuan PICO model is required. Restore assets/bundled-private/campus; see its README."
     }
@@ -60,7 +63,7 @@ android {
     if (localDemoPhotos.resolve("demo-memory").isDirectory) {
         sourceSets.getByName("debug").assets.srcDir(localDemoPhotos)
     }
-    if (hasBundledCampus) sourceSets.getByName("main").assets.srcDir(bundledCampusAssets)
+    if (includeBundledCampus) sourceSets.getByName("main").assets.srcDir(bundledCampusAssets)
 }
 
 dependencies {
@@ -93,4 +96,37 @@ configurations.all {
         exclude("androidx.compose.ui", "ui-text")
         exclude("androidx.compose.foundation", "foundation")
     }
+}
+
+// A tuning profile exported from the debug build can be injected into a release APK:
+// ./gradlew assembleRelease -PspaceTuningFile="D:/path/to/cike-space-tuning.json"
+val spaceTuningFile = providers.gradleProperty("spaceTuningFile").orNull
+if (!spaceTuningFile.isNullOrBlank()) {
+    val source = rootProject.file(spaceTuningFile)
+    require(source.isFile) { "spaceTuningFile does not exist: ${source.path}" }
+    val generatedTuningAssets = layout.buildDirectory.dir("generated/space-tuning/assets")
+    val copySpaceTuning by tasks.registering(Copy::class) {
+        doFirst {
+            @Suppress("UNCHECKED_CAST")
+            val root = groovy.json.JsonSlurper().parse(source) as? Map<String, Any?>
+                ?: error("spaceTuningFile must contain a JSON object")
+            require((root["schemaVersion"] as? Number)?.toInt() == 1) { "Unsupported spaceTuningFile schemaVersion" }
+            require(root["app"] == "com.cike.space") { "spaceTuningFile app must be com.cike.space" }
+            @Suppress("UNCHECKED_CAST")
+            val settings = root["settings"] as? Map<String, Any?> ?: error("spaceTuningFile.settings is required")
+            fun value(name: String, min: Double, max: Double): Double {
+                val number = (settings[name] as? Number)?.toDouble() ?: error("spaceTuningFile.settings.$name must be a number")
+                require(number.isFinite() && number in min..max) { "spaceTuningFile.settings.$name must be in $min..$max" }
+                return number
+            }
+            value("modelScale", 0.65, 1.45)
+            value("panelScale", 0.75, 1.35)
+            value("bubbleScale", 0.65, 1.5)
+        }
+        from(source)
+        into(generatedTuningAssets.map { it.dir("config") })
+        rename { "space-tuning.json" }
+    }
+    android.sourceSets.getByName("main").assets.srcDir(generatedTuningAssets)
+    tasks.named("preBuild").configure { dependsOn(copySpaceTuning) }
 }

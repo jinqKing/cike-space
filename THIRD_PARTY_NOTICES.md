@@ -2,7 +2,11 @@
 
 ## OpenStreetMap
 
-© OpenStreetMap contributors. Data: ODbL 1.0 (https://www.openstreetmap.org/copyright). The runtime building hit geometry is a transformed database; the rendered flat GLB uses a raster texture. The exact decoded basemap used to generate it is included under `data/odbl/yanyuan/`. The map generator includes attribution on the texture. The app also exposes map attribution in Account / About. The source has 819 features, including 7 buildings flagged B-traced by the original map pipeline. The project owner confirmed on 2026-12-07 that the provenance and redistribution review for these refinements is complete for the current public release. No raw aerial imagery or original private photo corpus is included.
+© OpenStreetMap contributors. Data: ODbL 1.0 (https://www.openstreetmap.org/copyright). The runtime building hit geometry is a transformed database; the rendered flat GLB uses a raster texture. The editable source is under `data/odbl/yanyuan/`; the bundled `yanyuan-map.geojson` is the offline GeoJSON snapshot used by the campus data client. The app also fetches map GeoJSON for the other 48 configured campuses from the public CIKE data origin, and preserves the per-map attribution/source metadata in `campus-map-configs.json`. The app exposes OSM attribution in Account / About. No raw aerial imagery or original private photo corpus is included.
+
+## Public campus event data
+
+`app/src/main/assets/campus/yanyuan-events.json` is an offline snapshot filtered from the public CIKE event index (`https://cikeapp.org/data/events/index.json`). Individual event records retain their `sourceUrl`, publisher/source identity and fetch timestamps. This notice does not grant a new license in third-party event descriptions or media; source-specific terms remain applicable.
 
 ## PICO
 

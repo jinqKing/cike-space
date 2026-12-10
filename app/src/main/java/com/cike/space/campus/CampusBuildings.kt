@@ -32,7 +32,7 @@ internal data class CampusBuilding(
         (b.x - a.x) * (point.z - a.z) - (b.z - a.z) * (point.x - a.x)
 }
 
-internal data class CampusMap(val size: Vector3, val buildings: List<CampusBuilding>) {
+internal data class CampusMap(val size: Vector3, val buildings: List<CampusBuilding>, val renderLayers: List<CampusRenderLayer> = emptyList()) {
     fun pick(point: Vector3): CampusBuilding? = buildings.lastOrNull { it.contains(point) }
 }
 

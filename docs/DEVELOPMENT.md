@@ -47,23 +47,28 @@ Default build (recommended for a clean clone):
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-The default APK uses the small flat-campus asset and synthetic debug schedule. It does not require private photos or the large 3D model package.
+The default APK includes the Yanyuan offline map, building index and public-event snapshot. It fetches the current campus registry, campus map geometry and event index over HTTPS; successful non-Yanyuan downloads are cached for later offline use. A first-use offline Yanyuan install still opens with its bundled snapshot. Other campuses need a successful first network load. See [Campus Data](CAMPUS-DATA.md).
 
-Optional local PICO runtime model (requires the separately supplied local asset):
+The default build does not include the 54.2 MB local-only PICO runtime model. To opt in for a local test build (the file must already exist at `assets/bundled-private/campus/yanyuan-v1-pico-runtime.glb`):
 
-```bash
-./gradlew :app:assembleDebug -PrequireBundledCampusAssets=true
+```powershell
+.\gradlew.bat :app:assembleDebug -PrequireBundledCampusAssets=true
 ```
 
-Place `yanyuan-v1-pico-runtime.glb` at `assets/bundled-private/campus/`. When present, Gradle automatically packages `assets/bundled-private/` into the APK; `-PrequireBundledCampusAssets=true` is an optional fail-fast check. The asset is local-only and ignored by Git. A clean clone without it still builds and uses the neutral virtual-sky fallback in Memory Stage.
+The model is included only when `-PrequireBundledCampusAssets=true` or `-PincludeBundledCampusAssets=true` is explicitly supplied. The asset is ignored by Git and is not licensed for public redistribution by the current file-level license record. Do not upload an APK containing it to a public Release until redistribution rights are cleared. Without it, Yanyuan uses the bundled lightweight flat map; other campuses use online/cached GeoJSON vector maps.
 
-The main Campus Stage's optional 3D preview additionally requires a marker file in the debuggable app's private files directory:
+The main Campus Stage no longer requires a private marker file to activate the packaged PICO runtime model. Memory Stage retains its own staged model-loading behavior. See [3D-ASSETS.md](3D-ASSETS.md) for model generation and distribution boundaries.
 
-```bash
-adb shell run-as com.cike.space touch files/preview-v1-3d
+## Debug tuning profile
+
+In a debuggable build open **Account → Developer → Debug Parameters**, adjust model/panel/activity-bubble scale and export `cike-space-tuning.json`. Inject it into a formal build with:
+
+```powershell
+.\gradlew.bat :app:assembleRelease `
+  -PspaceTuningFile="D:\path\to\cike-space-tuning.json"
 ```
 
-Memory Stage does not require this marker; it lazily loads the PICO runtime GLB only when a selected photo has GPS inside the Yanyuan boundary. See [3D-ASSETS.md](3D-ASSETS.md) for model generation and distribution boundaries.
+Add `-PrequireBundledCampusAssets=true` only for a local build that intentionally includes the private 3D model. Full steps and the versioned schema are in [DEBUG-TUNING.md](DEBUG-TUNING.md).
 
 ## Photo parser QA (optional)
 

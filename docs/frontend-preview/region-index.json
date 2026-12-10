@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "source": "docs/frontend-preview",
+  "regions": [
+    {
+      "id": "campus-selector",
+      "title": "学校与校区选择",
+      "entry": "app.js",
+      "component": "campusSelectorPanel",
+      "states": ["default-yanyuan", "expanded-pku", "selected-tsinghua", "offline-error"],
+      "interaction": ["click-school", "expand-multi-campus-school", "select-campus", "close"]
+    },
+    {
+      "id": "debug-tuning",
+      "title": "开发者调试参数",
+      "entry": "app.js",
+      "component": "debugPanel",
+      "states": ["default-values", "adjusted-values", "exported-profile"],
+      "interaction": ["adjust-model-scale", "adjust-panel-scale", "adjust-bubble-scale", "restore-defaults", "preview-exported-json"]
+    }
+  ]
+}

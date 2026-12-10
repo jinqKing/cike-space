@@ -21,3 +21,12 @@ Volumetric 窗口使用 PICO 原生 LookAtComponent（POSITIVE_Z、世界 Up 对
 
 ## 验收
 打开账户、返回各子页、关闭回沙盘；修改时间轴和天气后立即反映并重启持久；无认证不提交密码、不伪造身份、联网入口不可用；面板不遮挡主要控件时关闭即可。实际 SDK 编译和模拟器截图/交互证据必须另行记录。
+
+
+## 2026-12-10 implementation update
+
+- Campus selection is persisted by `CampusSelectionPreferences`; `SpacePreferences` remains limited to display-only switches (timeline/weather).
+- The bottom-bar campus label opens the school selector. Schools with multiple mapped campuses expand to show campus choices; a school with one mapped campus switches directly.
+- `CampusDataRepository` handles the public HTTPS campus registry, map geometry and event feed. Account → Campus Data reports the network/cache/bundled fallback policy.
+- Developer tuning appears only in debuggable builds. It adjusts model, panel and activity-bubble scale, persists locally and exports a versioned JSON profile. Release builds can consume the exported profile at build time but do not expose the debug controls.
+- No online login or credential flow was added.

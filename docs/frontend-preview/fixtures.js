@@ -25,3 +25,10 @@ function axisLessons(center){
   return '<div class="lesson" style="left:'+axisPosition(mid,center)+'%">'+label+' '+timeText(a)+'–'+timeText(b)+'</div>';
  }).join("");
 }
+const campusSchools = [
+ {id:'pku',name:'北京大学',campuses:[{id:'yanyuan',name:'燕园校区'},{id:'new-yanyuan',name:'新燕园校区'},{id:'shenzhen',name:'深圳研究生院'},{id:'medical',name:'医学部校区'}]},
+ {id:'tsinghua',name:'清华大学',campuses:[{id:'tsinghua-main',name:'主校区'},{id:'tsinghua-shenzhen',name:'深圳国际研究生院'}]},
+ {id:'szu',name:'深圳大学',campuses:[{id:'szu-yuehai',name:'粤海校区'},{id:'szu-lihu',name:'丽湖校区'}]},
+ {id:'sustech',name:'南方科技大学',campuses:[{id:'sustech-main',name:'主校区'}]},
+ {id:'ruc',name:'中国人民大学',campuses:[{id:'ruc-zhongguancun',name:'中关村校区'},{id:'ruc-tongzhou',name:'通州校区'}]}
+];

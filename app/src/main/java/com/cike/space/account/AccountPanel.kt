@@ -1,7 +1,11 @@
 package com.cike.space.account
 
+import android.content.ContentValues
 import android.content.Intent
+import android.os.Environment
+import android.provider.MediaStore
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,15 +21,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cike.space.core.preferences.SpacePreferences
+import com.cike.space.core.preferences.SpaceTuningStore
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.ListItem
 import com.pico.spatial.ui.design.ListItemDefaults
 import com.pico.spatial.ui.design.Switch
 import com.pico.spatial.ui.design.Text
+import java.util.Locale
 
 private enum class Page(val title: String) {
-    MAIN("账户与设置"), LOGIN("登录此课"), CAMPUS("校园"), DATA("校园数据"), DISPLAY("空间显示"), ABOUT("关于")
+    MAIN("账户与设置"), LOGIN("登录此课"), CAMPUS("校园"), DATA("校园数据"), DISPLAY("空间显示"), DEBUG("开发调试"), ABOUT("关于")
 }
 private val brand = Color(0xFF8B2533)
 private val ink = Color(0xFF26323E)
@@ -41,10 +47,42 @@ fun AccountPanel(
     version: String,
     onClose: () -> Unit,
     onLogin: (() -> Unit)? = null,
+    debugToolsAvailable: Boolean = false,
+    tuning: SpaceTuningStore? = null,
+    dataStatus: String = "自动 · 联网优先，离线回退",
+    dataUpdatedAt: String = "—",
     brandMark: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     var page by remember { mutableStateOf(Page.MAIN) }
+    val exportTuningProfile = {
+        runCatching {
+            val displayName = "cike-space-tuning-${System.currentTimeMillis()}.json"
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: error("无法创建下载文件")
+            try {
+                context.contentResolver.openOutputStream(uri, "w")?.bufferedWriter(Charsets.UTF_8)?.use { writer ->
+                    writer.write(requireNotNull(tuning).exportJson())
+                } ?: error("无法写入配置文件")
+                val ready = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                context.contentResolver.update(uri, ready, null, null)
+                displayName
+            } catch (failure: Exception) {
+                context.contentResolver.delete(uri, null, null)
+                throw failure
+            }
+        }.onSuccess { name ->
+            Toast.makeText(context, "调试配置已导出到下载：$name", Toast.LENGTH_LONG).show()
+        }.onFailure { failure ->
+            Toast.makeText(context, "导出失败：${failure.message}", Toast.LENGTH_LONG).show()
+        }
+    }
     Column(
         Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(paper).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -64,10 +102,14 @@ fun AccountPanel(
                 Page.MAIN -> {
                     AccountRow("登录此课", "未登录 · 使用本地校园", "›") { page = Page.LOGIN }
                     Section("校园")
-                    AccountRow("默认校园", campusName, "›") { page = Page.CAMPUS }
-                    AccountRow("校园数据", "离线模式", "›") { page = Page.DATA }
+                    AccountRow("当前校区", campusName, "›") { page = Page.CAMPUS }
+                    AccountRow("校园数据", "在线优先 · 离线回退", "›") { page = Page.DATA }
                     Section("显示")
                     AccountRow("空间显示", "时间轴、天气", "›") { page = Page.DISPLAY }
+                    if (debugToolsAvailable && tuning != null) {
+                        Section("开发者")
+                        AccountRow("调试参数", "调整沙盘与面板尺寸 · 导出正式版配置", "›") { page = Page.DEBUG }
+                    }
                     Section("此课")
                     AccountRow("关于", version, "›") { page = Page.ABOUT }
                 }
@@ -82,21 +124,32 @@ fun AccountPanel(
                 Page.CAMPUS -> {
                     Section("当前校园")
                     AccountRow(campusName, "已选择", "✓")
-                    Text("当前设备已准备的校园资源。", color = muted, fontSize = 14.sp)
+                    Text("点击沙盘底部的校区名称，可以切换学校和校区。", color = muted, fontSize = 14.sp)
                 }
                 Page.DATA -> {
-                    AccountRow("离线模式", "使用本地校园资源", "✓")
-                    AccountRow("自动模式", "暂不可用")
-                    AccountRow("联网模式", "暂不可用")
-                    Section("数据")
-                    AccountRow("数据来源", "设备本地")
-                    AccountRow("最近更新", "—")
+                    AccountRow("当前数据来源", dataStatus, "✓")
+                    AccountRow("活动数据更新", dataUpdatedAt.take(19))
+                    Section("数据策略")
+                    Text("地图和活动在联网时自动更新；成功数据会保存到设备。燕园首次安装自带离线地图与活动快照。其他校区首次加载需要网络，成功后可离线使用。", color = muted, fontSize = 14.sp)
                 }
                 Page.DISPLAY -> {
                     PreferenceRow("时间轴", "在沙盘下方显示", preferences.showTimeline, preferences::setTimeline)
                     PreferenceRow("天气", "在底部 Bar 显示", preferences.showWeather, preferences::setWeather)
                     Section("空间面板")
                     AccountRow("面板朝向", "面向用户")
+                }
+                Page.DEBUG -> {
+                    val store = requireNotNull(tuning)
+                    val values = store.values
+                    Section("实时尺寸调整")
+                    TuningAdjustRow("沙盘模型比例", values.modelScale, 0.65f, 1.45f, 0.05f, "×", store::setModelScale)
+                    TuningAdjustRow("面板整体比例", values.panelScale, 0.75f, 1.35f, 0.05f, "×", store::setPanelScale)
+                    TuningAdjustRow("活动气泡比例", values.bubbleScale, 0.65f, 1.5f, 0.05f, "×", store::setBubbleScale)
+                    Text("调整会立即作用于沙盘。参数保存在本机，重新打开应用仍然有效。", color = muted, fontSize = 14.sp)
+                    Section("带到正式版本")
+                    Button(onClick = { exportTuningProfile(); Unit }) { Text("导出调试配置 JSON") }
+                    Text("配置会保存到设备的 Download 文件夹。将 JSON 文件放到构建电脑后，使用 -PspaceTuningFile=文件路径 重新构建正式版；正式版会把这组参数作为初始默认值。", color = muted, fontSize = 14.sp)
+                    Button(onClick = store::reset, size = ButtonDefaults.Small) { Text("恢复当前构建默认值") }
                 }
                 Page.ABOUT -> {
                     brandMark()
@@ -113,6 +166,20 @@ fun AccountPanel(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TuningAdjustRow(
+    title: String, value: Float, minimum: Float, maximum: Float, step: Float, suffix: String,
+    onChange: (Float) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().background(rowBackground, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, color = ink, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Button(onClick = { onChange((value - step).coerceAtLeast(minimum)) }, size = ButtonDefaults.Small) { Text("−") }
+        Text(String.format(Locale.ROOT, "%.2f%s", value, suffix), color = brand, fontSize = 15.sp)
+        Button(onClick = { onChange((value + step).coerceAtMost(maximum)) }, size = ButtonDefaults.Small) { Text("+") }
     }
 }
 

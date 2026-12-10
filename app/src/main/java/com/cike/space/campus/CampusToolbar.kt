@@ -17,6 +17,8 @@ import com.pico.spatial.ui.design.Text
 
 @Composable
 internal fun BottomActionBar(
+    campusLabel: String,
+    onCampusSelector: () -> Unit,
     onReset: () -> Unit,
     onAccount: () -> Unit,
     onLayers: () -> Unit,
@@ -34,7 +36,7 @@ internal fun BottomActionBar(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Image(painterResource(R.drawable.cike_brand_mark), contentDescription = "此课", modifier = Modifier.size(48.dp))
-        Text("燕园", color = CampusDesign.Text, fontSize = 20.sp)
+        Button(onClick = onCampusSelector, size = ButtonDefaults.Small) { Text(campusLabel, color = CampusDesign.Text, fontSize = 17.sp) }
         if (showWeather) Text("天气 —", color = CampusDesign.Muted, fontSize = 13.sp)
         Spacer(Modifier.weight(1f))
         Button(onClick = onSearch, size = ButtonDefaults.Regular, modifier = Modifier.size(108.dp, 64.dp)) { Text("搜索", fontSize = 18.sp) }

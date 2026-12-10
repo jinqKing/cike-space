@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="com.picovr.permission.SPATIAL_DATA" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".platform.SpatialApplication"

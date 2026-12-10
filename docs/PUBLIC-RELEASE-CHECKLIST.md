@@ -68,3 +68,20 @@ This audit found no obvious credentials or personal contact data in the scanned 
 - [x] The 54.2 MB Yanyuan PICO runtime GLB, scene metadata and local build receipts remain ignored and local-only. Only the explanatory `assets/bundled-private/campus/README.md` is staged; no photos, EXIF samples, QA screenshots, local credentials or device-specific configuration are staged.
 - [x] Restored the public-repository hygiene rules in `AGENTS.md`; removed the Lenovo temporary screenshot paths from public implementation documentation.
 - [x] `git diff --cached --check` passed after staging cleanup. Git LFS object integrity is checked against the resulting commit before push.
+
+
+## 2026-12-10 campus-data and APK delivery update
+
+- [x] Added a bundled 64-school / 188-campus selector snapshot; 49 campus map configurations are currently available.
+- [x] Added the Yanyuan offline GeoJSON snapshot (1,142 features), building index (160 named buildings) and 628-record public-event snapshot.
+- [x] Verified all 49 configured live map endpoints decompress to GeoJSON FeatureCollections (`node tools/verify-campus-data.mjs --network`).
+- [x] Added HTTPS-only public data fetching, fixed host/path allowlist, redirect rejection, response-size limit, per-campus cache and explicit Yanyuan offline fallback.
+- [x] Added exportable debug tuning JSON and Gradle profile injection; default builds exclude the private PICO runtime model.
+- [ ] Public APK containing the 54.2 MB PICO runtime GLB is blocked until the model's redistribution permission is explicitly cleared. Local-only builds may opt in with `-PrequireBundledCampusAssets=true`; do not upload such an APK to a public Release.
+- [ ] PICO real-headset acceptance of online campus switching, offline cache recovery, live tuning and the optional 3D runtime remains pending.
+- [ ] A public Release APK has not been created or uploaded in this increment; the current `main` repository remains public and its history is unchanged.
+- [x] A local Release candidate was built at `app/build/outputs/apk/release/app-release-unsigned.apk`; APK inspection confirms the 54,190,220-byte PICO runtime GLB, Yanyuan flat map, offline GeoJSON/events, and versioned tuning profile are packaged, with no Debug demo-photo assets. The candidate is unsigned and has not been uploaded.
+- [ ] Sign the Release candidate with a dedicated release key before distributing an installable formal APK.
+- [x] Created `app/build/outputs/apk/release/app-release-evaluation.apk` from that Release candidate and verified its APK v3 signature using the local Android Debug certificate. This is installable for controlled evaluation, not a production signing identity; SHA-256 is recorded in the local build handoff and the file has not been uploaded.
+
+- [x] Pre-push audit on 2026-12-10: inspected all 42 staged paths; scanned 1,725 Git history and index blobs for high-confidence credential patterns (zero hits); Git LFS fsck and staged whitespace check passed. No APK, private GLB, local photos or signing keys staged.

@@ -27,7 +27,7 @@ internal fun TimelinePanel(timeline: CampusTimeline, schedule: CampusScheduleSam
         Column(Modifier.width(154.dp), verticalArrangement=Arrangement.spacedBy(2.dp)) {
             Text(dateFormat.format(selected.date),color=CampusDesign.Brand,fontSize=18.sp)
             val rows = schedule.active(selected)
-            Text(if (schedule.items.isEmpty()) schedule.label else "${schedule.label} · 课${rows.count { !it.activity }} / 活${rows.count { it.activity }}", color=CampusDesign.Muted,fontSize=12.sp)
+            Text(if (schedule.items.isEmpty()) schedule.label else "${schedule.label} · ${rows.count { it.activity }} 项", color=CampusDesign.Muted,fontSize=12.sp)
             if (schedule.dates.isNotEmpty()) {
                 val prev = schedule.adjacent(selected.date, -1)
                 val next = schedule.adjacent(selected.date, 1)

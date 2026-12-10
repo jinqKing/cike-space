@@ -35,14 +35,18 @@
 
 **校园活动沙盘**
 
-- [x] 2D 校园地图（默认燕园）
+- [x] 默认燕园沙盘，内置离线地图、建筑索引和活动快照
+- [x] 64 所学校 / 188 个校区身份目录，49 个可用校区地图配置
+- [x] 点击底栏学校名称切换学校与校区
+- [x] 在线地图与活动数据获取、超时回退、本地持久缓存
+- [x] 其他校区 GeoJSON 在线加载并生成轻量 2D 沙盘
 - [x] 沙盘拖动、旋转、缩放与建筑交互
-- [x] 课程与活动气泡、建筑详情（虚构演示数据）
-- [x] 校园时间轴与底部控制栏
-- [x] 3D 校园沙盘实验入口（需另行准备获授权的本地模型）
-- [ ] 完整 3D 校园运行与性能验收
-- [ ] 实时课程、活动、食堂人流及更多校园服务
-- [ ] 更多高校适配
+- [x] 真实校园活动气泡、建筑详情与时间轴（课程数据尚未接入）
+- [x] 开发调试参数实时调整、JSON 导出和正式构建注入
+- [x] 可选本地 PICO 3D 运行模型接入（尚未获公开再分发许可）
+- [ ] 完整 3D 校园真机性能验收
+- [ ] 课程、食堂人流及更多校园服务
+- [ ] 其他校区的离线预置包与地图质量逐校验收
 
 **记忆相册重现**
 
@@ -55,7 +59,7 @@
 - [ ] 自动照片深度估计与立体化
 - [ ] 真实尺度校园漫游及历史场景重建
 
-账户目前为本地设置面板，未接入线上认证。调试版课程和活动为明确标注的虚构演示数据，不应作为实时校园信息使用。
+账户目前为本地设置面板，未接入线上认证。校园活动来自 CIKE 公共活动数据；课程数据尚未接入。开发版提供调试参数导出，正式版可直接采用导入的调试配置。
 
 ## 快速开始 · Getting Started
 
@@ -100,9 +104,17 @@ chmod +x gradlew
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-生成的安装包位于 `app/build/outputs/apk/debug/app-debug.apk`。默认构建不依赖私有照片或大型 3D 模型，仅使用轻量平面地图和 Debug 演示数据。
+生成的安装包位于 `app/build/outputs/apk/debug/app-debug.apk`。默认构建不依赖私有照片或 54.2 MB PICO 模型，包含燕园离线地图和活动快照。其他校区首次加载需要联网，成功后会缓存。
 
-完整环境配置、可选 3D 模型及照片解析测试见 [开发指南](docs/DEVELOPMENT.md)。
+本地测试 PICO 3D 模型时，需在已取得本地资产的 Lenovo 工作站上显式运行：
+
+```powershell
+.\gradlew.bat :app:assembleDebug -PrequireBundledCampusAssets=true
+```
+
+该模型仍为内部资产，不得随公开 APK / GitHub Release 分发。调试参数可在头显中导出 JSON，再通过 `-PspaceTuningFile=...` 注入正式构建，见 [调试参数导出](docs/DEBUG-TUNING.md)。
+
+完整环境配置、校园数据策略、可选 3D 模型及照片解析测试见 [开发指南](docs/DEVELOPMENT.md)、[Campus Data](docs/CAMPUS-DATA.md) 和 [测试指南](TESTING.md)。
 
 ## 项目结构 · Project Structure
 
@@ -111,8 +123,9 @@ cike-space/
 ├── .agents/skills/       # 项目级 PICO Spatial Skills
 ├── app/src/
 │   ├── main/
+│   │   ├── assets/campus/ # 校园目录、地图配置、燕园离线地图与活动快照
 │   │   ├── java/com/cike/space/
-│   │   │   ├── campus/    # 校园沙盘、气泡、时间轴
+│   │   │   ├── campus/    # 校园沙盘、校区切换、在线数据与地图渲染
 │   │   │   ├── memory/    # 照片导入、定位、图库与回忆场景
 │   │   │   ├── account/   # 账户与本地设置
 │   │   │   ├── core/      # 共享坐标与偏好
@@ -128,7 +141,7 @@ cike-space/
 └── tools/                 # 地图和模型处理工具
 ```
 
-进一步阅读：[总体架构](docs/ARCHITECTURE-v1.md) · [数据与资产规范](docs/DATA-LAYOUT.md) · [回忆设计](docs/MEMORY-SPEC.md) · [PICO Space Program 2026 项目档案](docs/competition/pico-space-program-2026/README.md) · [历史项目档案](docs/archive/README.md) · [旧燕园沙盘原型记录](docs/archive/yanyuan-sandbox/README.md)
+进一步阅读：[总体架构](docs/ARCHITECTURE-v1.md) · [校园数据策略](docs/CAMPUS-DATA.md) · [调试参数导出](docs/DEBUG-TUNING.md) · [数据与资产规范](docs/DATA-LAYOUT.md) · [回忆设计](docs/MEMORY-SPEC.md) · [PICO Space Program 2026 项目档案](docs/competition/pico-space-program-2026/README.md) · [历史项目档案](docs/archive/README.md) · [旧燕园沙盘原型记录](docs/archive/yanyuan-sandbox/README.md)
 
 ## 相关项目 · Related Projects
 
@@ -150,7 +163,7 @@ cike-space/
 
 - 原创程序代码、技术文档、构建与测试工具、虚构演示数据：[Apache-2.0](LICENSE)。
 - OpenStreetMap 衍生地图数据库：[ODbL-1.0](LICENSES/ODbL-1.0.txt)，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)；可编辑数据见 [data/odbl/yanyuan](data/odbl/yanyuan/README.md)。
-- 经确认可独立授权且明确列出的原创地图视觉作品及 3D 模型：[CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)。该授权不限制底层 ODbL 数据；当前完整 3D 模型和 PICO 预览模型不在默认分发范围内。
+- 经确认可独立授权且明确列出的原创地图视觉作品及 3D 模型：[CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)。该授权不限制底层 ODbL 数据；当前完整 3D 模型和 PICO 运行模型不在默认分发范围内，54.2 MB PICO 运行模型仍为本地内部资产。
 - 此课品牌标识保留权利；第三方资产遵循原许可。
 
 具体文件级范围见 [授权范围](LICENSE-SCOPE.md)、[NOTICE](NOTICE) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。仓库当前为公开仓库；项目负责人已确认此前的来源授权、第三方素材与地图合规审查完成。后续变更仍须遵守[发布检查](docs/PUBLIC-RELEASE-CHECKLIST.md)和文件级授权范围。
