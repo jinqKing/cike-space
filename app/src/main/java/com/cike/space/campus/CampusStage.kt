@@ -124,7 +124,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         schedule.counts(timeline.selected), showCourses = showCourses, showActivities = showActivities,
     )
     val preferences = remember(context) { SpacePreferences(context) }
-    val accountOverlay = remember(volumetric) { AccountOverlay(volumetric) }
+    val accountOverlay = remember(volumetric) { LayerOverlay(volumetric) }
     val scope = rememberCoroutineScope()
     val gesture = remember { GestureSettle() }
     val target = remember {

@@ -6,7 +6,7 @@ import com.pico.spatial.core.ecs.LookAtForwardDirection
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.Vector3
 
-/** Owns the independent map-layer panel and its viewer-facing placement. */
+/** Positions one campus panel and applies its visibility and viewer-facing behavior. */
 internal class LayerOverlay(private val volumetric: Boolean = false) {
     private var origin: Entity? = null
     private var anchor: Entity? = null
