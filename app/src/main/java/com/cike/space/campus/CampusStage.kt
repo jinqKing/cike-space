@@ -84,7 +84,6 @@ import com.cike.space.memory.marker.MemoryMapThumbnail
 
 private const val TAG = "CikeYanyuan"
 private const val CAMPUS_NAME = "CampusTabletop"
-private const val CAMPUS_ASSET = "asset://campus/yanyuan-flat.glb"
 private const val BUILDING_DETAILS_ATTACHMENT_ID = "building_details"
 private const val CAMPUS_LAYERS_ATTACHMENT_ID = "campus_layers"
 private const val CAMPUS_SEARCH_ATTACHMENT_ID = "campus_search"
@@ -140,9 +139,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
     var loadingCampusId by remember { mutableStateOf<String?>(null) }
     var campusError by remember { mutableStateOf<String?>(null) }
     val preview = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
-    val yanyuanRuntimeAvailable = remember(context) {
-        context.assets.list("campus").orEmpty().contains("yanyuan-v1-pico-runtime.glb")
-    }
+    val yanyuanTabletop = remember(context) { YanyuanTabletopModel(context.assets) }
     var map by remember(context) { mutableStateOf(readCampusMap(context)) }
     val schedule = remember(selectedCampus.id, bundle.eventsJson, map.buildings) {
         CampusScheduleSample.fromEvents(bundle.eventsJson, map.buildings.map { it.name }, bundle.eventsSource)
@@ -154,6 +151,10 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         schedule.counts(timeline.selected), showCourses = showCourses, showActivities = showActivities,
     )
     val campus = remember(volumetric, selectedCampus.id) { TabletopModel(volumetric) }
+    var tiledYanyuan by remember(campus) { mutableStateOf<YanyuanTabletopModel.Loaded?>(null) }
+    LaunchedEffect(tiledYanyuan) {
+        tiledYanyuan?.let { yanyuanTabletop.attachBuildings(it) }
+    }
     var layersOpen by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
     val searchOverlay = remember(volumetric) { LayerOverlay(volumetric) }
@@ -509,12 +510,8 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
         initial = { content, attachments ->
             val started = System.nanoTime()
             try {
-                val useYanyuan3d = selectedCampus.id == "yanyuan" && yanyuanRuntimeAvailable
-                val model = if (selectedCampus.id == "yanyuan") {
-                    Entity.loadSuspend(if (useYanyuan3d) "asset://campus/yanyuan-v1-pico-runtime.glb" else CAMPUS_ASSET)
-                } else {
-                    createCampusVectorMapEntity(map)
-                }
+                val yanyuanModel = if (selectedCampus.id == "yanyuan") yanyuanTabletop.load() else null
+                val model = yanyuanModel?.root ?: createCampusVectorMapEntity(map)
                 val stageOrigin = Entity()
                 val root = Entity().apply { setName(CAMPUS_NAME) }
                 root.components.set(AccessibilityComponent(label = "${selectedCampus.schoolName} · ${selectedCampus.name}校园沙盘", value = if (visible) "可见" else "已隐藏").apply {
@@ -524,7 +521,7 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                 campus.bind(stageOrigin)
                 stageOrigin.addChild(root)
                 root.addChild(model)
-                val sortedCount = if (useYanyuan3d) 0 else CampusHudLayer.placeMapBehindUi(model)
+                val sortedCount = if (yanyuanModel?.is3d == true) 0 else CampusHudLayer.placeMapBehindUi(model)
                 Log.i(TAG, "HUD render ordering: $sortedCount campus renderables")
                 val boardShape = ShapeResource.createBox(map.size)
                     .offsetByTranslation(Vector3(0f, map.size.y / 2, 0f))
@@ -663,8 +660,15 @@ fun CampusStage(visible: Boolean, memoryMode: Boolean, accountOpen: Boolean, onA
                 Log.i(TAG, "Stage view corner=$viewCorner origin=${stageOrigin.convertPositionTo(Vector3.ZERO, null)} " +
                     "campusLocal=${root.components[TransformComponent::class.java]?.position} " +
                     "campusWorld=${root.convertPositionTo(Vector3.ZERO, null)} bounds=${root.getVisualBounds(null)}")
-                Log.i(TAG, "${selectedCampus.displayName} ${if (useYanyuan3d) "PICO 3D" else if (selectedCampus.id == "yanyuan") "bundled flat map" else "online vector map"} ready: ${map.size}, buildings=${map.buildings.size}, importMs=${(System.nanoTime() - started) / 1_000_000}")
+                val representation = when {
+                    yanyuanModel?.terrain != null -> "PICO 3D terrain"
+                    yanyuanModel?.is3d == true -> "PICO 3D"
+                    yanyuanModel != null -> "bundled flat map"
+                    else -> "online vector map"
+                }
+                Log.i(TAG, "${selectedCampus.displayName} $representation ready: ${map.size}, buildings=${map.buildings.size}, importMs=${(System.nanoTime() - started) / 1_000_000}")
                 Log.i(TAG, "Stage controls ready: ${map.buildings.size} buildings, timeline attached")
+                if (yanyuanModel?.terrain != null) tiledYanyuan = yanyuanModel
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {

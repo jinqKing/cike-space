@@ -19,15 +19,7 @@ Copy the exported JSON from `Download` to the build computer, then run:
   -PspaceTuningFile="D:\path\to\cike-space-tuning.json"
 ```
 
-To include the separately supplied local Yanyuan PICO runtime model as well:
-
-```powershell
-.\gradlew.bat :app:assembleRelease `
-  -PspaceTuningFile="D:\path\to\cike-space-tuning.json" `
-  -PrequireBundledCampusAssets=true
-```
-
-macOS/Linux can use the same Gradle properties with `./gradlew` and an absolute POSIX path. The Gradle task copies the profile to `assets/config/space-tuning.json`; the app validates `schemaVersion` and parameter ranges before using it as the packaged default. If the profile changes between builds, the app resets previous device overrides to the new packaged defaults. If the file is malformed or unsupported, safe defaults are used.
+The standard build includes the Yanyuan 3D assets after `git lfs pull`. On macOS or Linux, use `./gradlew` and an absolute POSIX path. The Gradle task copies the profile to `assets/config/space-tuning.json`. The app validates `schemaVersion` and parameter ranges before using it as the packaged default. A changed profile resets previous device overrides to the new packaged defaults. A malformed or unsupported profile uses the built-in defaults.
 
 Release builds do not expose the debug adjustment page. The imported values still apply as their initial defaults. The normal app reset gesture returns the map to its configured initial pose; Account → Developer → Restore Build Defaults resets the debug profile while in a debuggable build.
 

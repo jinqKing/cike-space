@@ -3,6 +3,8 @@ Copyright 2026 Cike Space Contributors (original material).
 
 This is an independent project, not an official product of Peking University or PICO.
 Map data © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright
+Yanyuan 3D artwork © Cike3D contributors, CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/
+Model and map sources: https://github.com/jinqKing/cike-space/blob/main/docs/3D-ASSETS.md
 Editable derived database: data/odbl/yanyuan/basemap.geojson.
 Original visual artwork: CC BY-NC-SA 4.0 as specified in LICENSE-SCOPE.md.
 Cike brand marks are reserved.

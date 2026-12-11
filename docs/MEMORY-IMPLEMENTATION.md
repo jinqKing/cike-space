@@ -1,5 +1,8 @@
 # Memory 独立开发任务与现状审查
 适用正式仓库 cike-space-app；设计基准 [MEMORY-SPEC.md](MEMORY-SPEC.md)。
+
+自 2026-12-11 起，回忆空间的燕园运行 GLB 随标准构建打包。下文关于本地资产和远端克隆的描述记录当时状态。 [当前资产路径和授权](3D-ASSETS.md)
+
 ## 现有基础审查（2026-12-06）
 实际读取了 exif、importer、repository、location、ui 源码、PHOTO_QA.md 以及已有 photo-qa 测试报告。
 | 部分 | 结论 | 接下来 |

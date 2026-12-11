@@ -59,7 +59,7 @@ local.properties
 /qa-artifacts/*
 !/qa-artifacts/README.md
 
-# Optional campus 3D assets: local-only and excluded from public Git/default APK
+# Local campus source exports, archives and unreviewed assets
 /assets/debug/campus/*
 !/assets/debug/campus/README.md
 /assets/bundled-private/campus/*

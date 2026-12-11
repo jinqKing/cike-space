@@ -104,17 +104,9 @@ chmod +x gradlew
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-生成的安装包位于 `app/build/outputs/apk/debug/app-debug.apk`。默认构建不依赖私有照片或 54.2 MB PICO 模型，包含燕园离线地图和活动快照。其他校区首次加载需要联网，成功后会缓存。
+安装包位于 `app/build/outputs/apk/debug/app-debug.apk`。默认构建包含燕园九分块 3D 沙盘、平面底图和离线活动快照。其他校区首次加载需要联网，成功后会缓存。调试参数可在头显中导出 JSON，再通过 `-PspaceTuningFile=...` 注入正式构建。 [调试参数导出](docs/DEBUG-TUNING.md)
 
-本地测试 PICO 3D 模型时，需在已取得本地资产的 Lenovo 工作站上显式运行：
-
-```powershell
-.\gradlew.bat :app:assembleDebug -PrequireBundledCampusAssets=true
-```
-
-该模型仍为内部资产，不得随公开 APK / GitHub Release 分发。调试参数可在头显中导出 JSON，再通过 `-PspaceTuningFile=...` 注入正式构建，见 [调试参数导出](docs/DEBUG-TUNING.md)。
-
-完整环境配置、校园数据策略、可选 3D 模型及照片解析测试见 [开发指南](docs/DEVELOPMENT.md)、[Campus Data](docs/CAMPUS-DATA.md) 和 [测试指南](TESTING.md)。
+开发环境、校园数据、3D 资源及测试方式见 [开发指南](docs/DEVELOPMENT.md)、[Campus Data](docs/CAMPUS-DATA.md)、[3D 资产](docs/3D-ASSETS.md) 和 [测试指南](TESTING.md)。
 
 ## 项目结构 · Project Structure
 
@@ -135,7 +127,7 @@ cike-space/
 │   ├── test/              # JVM 单元测试
 │   └── androidTest/       # 设备测试
 ├── data/odbl/             # 可编辑的地图数据库
-├── assets/                # 可选本地资产（大型模型不入 Git）
+├── assets/                # Git LFS 校园模型和本地美术工作区
 ├── docs/                  # 设计与开发文档
 ├── scripts/               # 构建与测试辅助脚本
 └── tools/                 # 地图和模型处理工具
@@ -163,7 +155,7 @@ cike-space/
 
 - 原创程序代码、技术文档、构建与测试工具、虚构演示数据：[Apache-2.0](LICENSE)。
 - OpenStreetMap 衍生地图数据库：[ODbL-1.0](LICENSES/ODbL-1.0.txt)，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)；可编辑数据见 [data/odbl/yanyuan](data/odbl/yanyuan/README.md)。
-- 经确认可独立授权且明确列出的原创地图视觉作品及 3D 模型：[CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)。该授权不限制底层 ODbL 数据；当前完整 3D 模型和 PICO 运行模型不在默认分发范围内，54.2 MB PICO 运行模型仍为本地内部资产。
+- 经确认可独立授权的原创地图视觉作品及燕园 PICO 运行模型采用 [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)。底层地图数据沿用 ODbL。 [授权范围](LICENSE-SCOPE.md)
 - 此课品牌标识保留权利；第三方资产遵循原许可。
 
 具体文件级范围见 [授权范围](LICENSE-SCOPE.md)、[NOTICE](NOTICE) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。仓库当前为公开仓库；项目负责人已确认此前的来源授权、第三方素材与地图合规审查完成。后续变更仍须遵守[发布检查](docs/PUBLIC-RELEASE-CHECKLIST.md)和文件级授权范围。

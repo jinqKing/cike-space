@@ -25,7 +25,7 @@ Other campuses become available offline after their first successful download. U
 
 ## Rendering
 
-- Yanyuan uses the local flat GLB by default. If the separately supplied PICO runtime GLB is explicitly included in the APK, the main sandbox automatically uses it instead.
+- The standard APK uses the packaged nine-region 3D Yanyuan tabletop. The app can fall back to the single runtime GLB and the bundled flat GLB. See [Campus 3D assets](3D-ASSETS.md).
 - Other mapped campuses use the downloaded GeoJSON to generate lightweight flat meshes and building hit regions at runtime.
 - Campuses without a map configuration are not offered as selectable map targets. No fake 3D model is generated for them.
 - Courses are not connected in this increment. The activity index supplies activity bubbles only.

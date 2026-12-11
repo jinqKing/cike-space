@@ -5,15 +5,14 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-// The local campus model is packaged only by explicit opt-in. It is intentionally
-// kept out of public Git; a clone without it uses the lightweight flat-map fallback.
-val bundledCampusAssets = rootProject.file("assets/bundled-private")
+// The public LFS campus models ship by default. A lightweight build can omit them.
+val bundledCampusAssets = rootProject.file("assets/campus-runtime")
 val hasBundledCampus = bundledCampusAssets.resolve("campus/yanyuan-v1-pico-runtime.glb").isFile
 val requireBundledCampus = providers.gradleProperty("requireBundledCampusAssets").orNull?.toBoolean() == true
-val includeBundledCampus = requireBundledCampus || providers.gradleProperty("includeBundledCampusAssets").orNull?.toBoolean() == true
-if (includeBundledCampus) {
+val includeBundledCampus = requireBundledCampus || providers.gradleProperty("includeBundledCampusAssets").orNull?.toBoolean() != false
+if (requireBundledCampus) {
     require(hasBundledCampus) {
-        "The local Yanyuan PICO model is required. Restore assets/bundled-private/campus; see its README."
+        "The Yanyuan PICO model is required. Run git lfs pull to restore assets/campus-runtime."
     }
 }
 

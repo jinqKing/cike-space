@@ -49,15 +49,13 @@ Default build (recommended for a clean clone):
 
 The default APK includes the Yanyuan offline map, building index and public-event snapshot. It fetches the current campus registry, campus map geometry and event index over HTTPS; successful non-Yanyuan downloads are cached for later offline use. A first-use offline Yanyuan install still opens with its bundled snapshot. Other campuses need a successful first network load. See [Campus Data](CAMPUS-DATA.md).
 
-The default build does not include the 54.2 MB local-only PICO runtime model. To opt in for a local test build (the file must already exist at `assets/bundled-private/campus/yanyuan-v1-pico-runtime.glb`):
+Run `git lfs pull` before building. Standard builds include the Yanyuan 3D assets from `assets/campus-runtime/`. Use this command for a lightweight test build with the bundled planar map.
 
 ```powershell
-.\gradlew.bat :app:assembleDebug -PrequireBundledCampusAssets=true
+.\gradlew.bat :app:assembleDebug -PincludeBundledCampusAssets=false
 ```
 
-The model is included only when `-PrequireBundledCampusAssets=true` or `-PincludeBundledCampusAssets=true` is explicitly supplied. The asset is ignored by Git and is not licensed for public redistribution by the current file-level license record. Do not upload an APK containing it to a public Release until redistribution rights are cleared. Without it, Yanyuan uses the bundled lightweight flat map; other campuses use online/cached GeoJSON vector maps.
-
-The main Campus Stage no longer requires a private marker file to activate the packaged PICO runtime model. Memory Stage retains its own staged model-loading behavior. See [3D-ASSETS.md](3D-ASSETS.md) for model generation and distribution boundaries.
+The main Yanyuan tabletop uses the nine-region 3D model automatically when the full set is packaged. Memory Stage uses the single runtime GLB. See [3D-ASSETS.md](3D-ASSETS.md) for asset layout and distribution details.
 
 ## Debug tuning profile
 
@@ -68,7 +66,7 @@ In a debuggable build open **Account → Developer → Debug Parameters**, adjus
   -PspaceTuningFile="D:\path\to\cike-space-tuning.json"
 ```
 
-Add `-PrequireBundledCampusAssets=true` only for a local build that intentionally includes the private 3D model. Full steps and the versioned schema are in [DEBUG-TUNING.md](DEBUG-TUNING.md).
+The versioned schema and usage are in [DEBUG-TUNING.md](DEBUG-TUNING.md).
 
 ## Photo parser QA (optional)
 

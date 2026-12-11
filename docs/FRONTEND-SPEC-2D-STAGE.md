@@ -17,6 +17,8 @@
 - 二维校园地图是当前安装包唯一可用底图。三维建筑模型在图层面板中明确显示未接入状态；照片通过回忆入口显示，图层面板不提供无效开关。
 - 开关采用原生 SpatialUI Switch，整行提供 Switch 语义；面板内容使用 SpatialView AttachmentPanel builder，避免一次性 attachmentPanelComponent 捕获旧状态。
 
+2026-12-11 起，燕园主沙盘随标准包默认加载九分块三维模型。轻量版使用平面底图。 [校园模型](3D-ASSETS.md)
+
 ### HUD 渲染与命中（2026-12-07）
 - Head-locked 只管理位姿，不保证显示优先级。2D 沙盘使用 CampusHudLayer，按 [PICO 混合渲染排序](https://developer.picoxr.com/document/spatial-sdk/3d-entity-2d-ui-sort/) 对每个实际 ModelComponent 设置 -10m distanceBias（不继承给子节点），平面地图材质保持深度测试、关闭深度写入并开启背面剔除；选中高亮沿用同一策略。实际地图资产和坐标不变。
 - 该材质策略仅限单张薄板及其高亮；三维建筑模型必须保留自身深度与遮挡，不得无条件复用。排序并不是独立 compositor layer，也不保证输入射线命中优先级。

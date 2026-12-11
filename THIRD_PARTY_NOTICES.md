@@ -4,6 +4,10 @@
 
 © OpenStreetMap contributors. Data: ODbL 1.0 (https://www.openstreetmap.org/copyright). The runtime building hit geometry is a transformed database; the rendered flat GLB uses a raster texture. The editable source is under `data/odbl/yanyuan/`; the bundled `yanyuan-map.geojson` is the offline GeoJSON snapshot used by the campus data client. The app also fetches map GeoJSON for the other 48 configured campuses from the public CIKE data origin, and preserves the per-map attribution/source metadata in `campus-map-configs.json`. The app exposes OSM attribution in Account / About. No raw aerial imagery or original private photo corpus is included.
 
+## Yanyuan campus 3D models
+
+The packaged Yanyuan models are PICO runtime derivatives of Cike3D V1. Cike3D's original separable artwork is available under CC BY-NC-SA 4.0. OSM-derived map data retains its ODbL 1.0 terms. Cike3D used the Yanyuan Digital Heritage Museum from Peking University as a visual reference. See [asset provenance and attribution](docs/3D-ASSETS.md).
+
 ## Public campus event data
 
 `app/src/main/assets/campus/yanyuan-events.json` is an offline snapshot filtered from the public CIKE event index (`https://cikeapp.org/data/events/index.json`). Individual event records retain their `sourceUrl`, publisher/source identity and fetch timestamps. This notice does not grant a new license in third-party event descriptions or media; source-specific terms remain applicable.
