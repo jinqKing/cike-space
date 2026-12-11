@@ -15,6 +15,8 @@ internal object MemoryCampusCoordinates {
     private const val METERS_PER_LONGITUDE_DEGREE = 85403.82148988487
     private const val METERS_PER_LATITUDE_DEGREE = 111034.47884251377
 
+    val defaultEntryPoint = CampusLocalPoint(0f, 0f)
+
     fun fromWgs84(latitude: Double, longitude: Double): CampusLocalPoint = CampusLocalPoint(
         x = ((longitude - ORIGIN_LONGITUDE) * METERS_PER_LONGITUDE_DEGREE).toFloat(),
         z = ((ORIGIN_LATITUDE - latitude) * METERS_PER_LATITUDE_DEGREE).toFloat(),

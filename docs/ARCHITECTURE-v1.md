@@ -300,7 +300,7 @@ Memory 可以通过 Mock CampusLocationResolver 完成独立开发。
 **当前最高优先级：先打通 GLB / FlatMap 统一加载，同时启动 Memory 的独立基础功能开发。**
 
 ## 11. 当前主线入口更新（2026-12-08）
-Campus Map 使用 DefaultWindowContainer / Volumetric，HomeVolume 挂载现有 CampusStage（仅内部实现类名）。Memory Album 的 M1 图库、原片详情与 GPS 标记在该 Volume 内完成；Memory Space 已注册独立 Full Stage。Main 统一控制 CampusStage 显隐，进入 Memory 时隐藏沙盘，关闭 Stage 后恢复并保留图库选择。旧 HomeStage 保留作为实验参考，不是正式启动路径。Full Stage 的无 GPS/模型失败兜底使用虚拟天空背景；真实环境透视需选择 Mixed/Progressive，不与 Full 混用。
+Campus Map 使用 DefaultWindowContainer / Volumetric，HomeVolume 挂载现有 CampusStage（仅内部实现类名）。Memory Album 的 M1 图库、原片详情与 GPS 标记在该 Volume 内完成；Memory Space 已注册独立 Full Stage。Main 统一控制 CampusStage 显隐，进入 Memory 时隐藏沙盘，关闭 Stage 后恢复并保留图库选择。旧 HomeStage 保留作为实验参考，不是正式启动路径。Full Stage 默认加载燕园 3D，使用照片的燕园 GPS 或燕园默认落点。模型不可用时保留虚拟天空与照片。真实环境透视需选择 Mixed/Progressive。
 
 
 ## Campus data and tuning (2026-12-10)

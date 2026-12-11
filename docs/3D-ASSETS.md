@@ -12,7 +12,7 @@ Its 3D mode uses the single PICO runtime asset.
 
 `assets/campus-runtime/campus/yanyuan-v1-pico-runtime.glb`
 
-A photo with GPS inside the Yanyuan boundary automatically opens in the 3D environment, centered on its recorded location. A photo without in-campus GPS starts in the neutral background, but the user can still choose the 2D map or 3D Yanyuan model for browsing. That manual environment choice never writes or invents a photo location; roam and locate remain disabled unless the photo itself has valid in-campus GPS.
+Memory Space opens with the 3D Yanyuan environment. Valid in-campus photo GPS sets the entry point. Other photos use the Yanyuan model origin as the default entry point, while retaining their original metadata. The environment selector offers 2D, 3D, and a neutral sky. Missing or failed 3D assets fall back to the sky and photo. Locate and roam still require valid in-campus GPS.
 
 ## Default 3D tabletop
 
@@ -22,7 +22,7 @@ If the detailed set is incomplete or a model fails to load, the tabletop falls b
 
 PICO 6.3's Assimp loader does not dequantize the previous preview's normalized U8 `COLOR_0`. The runtime derivative therefore uses float32 RGBA vertex colors. It is generated offline from the separately retained no-Meshopt V1 source with `tools/prepare-v1-pico-preview.py`; the 39.4 MB source preview is kept under `assets/debug/campus/` and is not packaged. The current runtime derivative is approximately 54.2 MB.
 
-The Memory Stage loads its runtime model when a selected photo has valid in-campus GPS or the user selects 3D in the environment panel. It loads the 2D flat map when selected. Locate and roam require valid in-campus GPS.
+The Memory Stage loads the runtime GLB on entry and loads the bundled flat map on demand.
 
 ## Provenance and attribution
 

@@ -22,6 +22,9 @@ import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Text
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 internal enum class MemoryCampusMode(val label: String) {
     NEUTRAL("通用背景"),
@@ -31,68 +34,75 @@ internal enum class MemoryCampusMode(val label: String) {
 
 internal enum class MemoryEnvironmentPreset(
     val label: String,
-    val sky: List<Color4>,
+    val skyColor: Color4,
     val sunColor: Color4,
     val sunIntensity: Float,
 ) {
     DAY(
         "白天",
-        listOf(
-            Color4(.48f,.70f,.90f,1f), Color4(.48f,.70f,.90f,1f),
-            Color4(.38f,.62f,.86f,1f), Color4(.38f,.62f,.86f,1f),
-            Color4(.20f,.43f,.76f,1f), Color4(.32f,.40f,.50f,1f),
-        ),
+        Color4(.48f,.70f,.90f,1f),
         Color4(1f,.96f,.88f,1f), 1.0f,
     ),
     DUSK(
         "黄昏",
-        listOf(
-            Color4(.86f,.52f,.40f,1f), Color4(.74f,.40f,.42f,1f),
-            Color4(.64f,.39f,.50f,1f), Color4(.78f,.45f,.42f,1f),
-            Color4(.20f,.20f,.38f,1f), Color4(.15f,.14f,.24f,1f),
-        ),
+        Color4(.74f,.40f,.42f,1f),
         Color4(1f,.58f,.38f,1f), .42f,
     ),
     NIGHT(
         "夜晚",
-        listOf(
-            Color4(.025f,.045f,.12f,1f), Color4(.02f,.035f,.10f,1f),
-            Color4(.035f,.055f,.15f,1f), Color4(.025f,.04f,.12f,1f),
-            Color4(.008f,.015f,.055f,1f), Color4(.018f,.025f,.07f,1f),
-        ),
+        Color4(.025f,.035f,.10f,1f),
         Color4(.38f,.48f,.78f,1f), .16f,
     ),
 }
 
-internal class MemorySkybox(val entity: Entity, private val materials: List<UnlitMaterial>) {
+internal class MemorySkybox(val entity: Entity, private val material: UnlitMaterial) {
     fun apply(preset: MemoryEnvironmentPreset) {
-        materials.zip(preset.sky).forEach { (material, color) -> material.setBaseColor(color) }
+        material.setBaseColor(preset.skyColor)
     }
 }
 
 internal fun createMemorySkybox(): MemorySkybox {
-    val entity = Entity().apply { setName("MemorySkybox") }
-    val materials = mutableListOf<UnlitMaterial>()
-    val r = 2500f
-    fun face(name: String, vertices: List<Vector3>) {
-        val mesh = MeshResource.createWithMeshModel(
-            MeshModel(vertices, listOf(0, 1, 2, 0, 2, 3)),
-            name = name,
-        )
-        val material = UnlitMaterial.create()
-        materials += material
-        entity.addChild(Entity().apply {
-            setName(name)
-            components.set(ModelComponent(mesh, material))
-        })
+    val radius = 2500f
+    val latitudeSegments = 16
+    val longitudeSegments = 32
+    val rowSize = longitudeSegments + 1
+    val vertices = buildList {
+        for (latitude in 0..latitudeSegments) {
+            val polar = PI * latitude / latitudeSegments
+            val ringRadius = radius * sin(polar).toFloat()
+            val y = radius * cos(polar).toFloat()
+            for (longitude in 0..longitudeSegments) {
+                val azimuth = 2 * PI * (longitude % longitudeSegments) / longitudeSegments
+                add(Vector3(ringRadius * cos(azimuth).toFloat(), y, ringRadius * sin(azimuth).toFloat()))
+            }
+        }
     }
-    face("SkyFront", listOf(Vector3(-r,-r,-r),Vector3(r,-r,-r),Vector3(r,r,-r),Vector3(-r,r,-r)))
-    face("SkyBack", listOf(Vector3(r,-r,r),Vector3(-r,-r,r),Vector3(-r,r,r),Vector3(r,r,r)))
-    face("SkyLeft", listOf(Vector3(-r,-r,r),Vector3(-r,-r,-r),Vector3(-r,r,-r),Vector3(-r,r,r)))
-    face("SkyRight", listOf(Vector3(r,-r,-r),Vector3(r,-r,r),Vector3(r,r,r),Vector3(r,r,-r)))
-    face("SkyFloor", listOf(Vector3(-r,-r,-r),Vector3(-r,-r,r),Vector3(r,-r,r),Vector3(r,-r,-r)))
-    face("SkyTop", listOf(Vector3(-r,r,r),Vector3(-r,r,-r),Vector3(r,r,-r),Vector3(r,r,r)))
-    return MemorySkybox(entity, materials).also { it.apply(MemoryEnvironmentPreset.DAY) }
+    val triangles = buildList {
+        for (latitude in 0 until latitudeSegments) {
+            for (longitude in 0 until longitudeSegments) {
+                val top = latitude * rowSize + longitude
+                val bottom = top + rowSize
+                // Inward-facing triangles make the sky visible from inside the sphere.
+                if (latitude > 0) {
+                    add(top)
+                    add(bottom)
+                    add(top + 1)
+                }
+                if (latitude < latitudeSegments - 1) {
+                    add(top + 1)
+                    add(bottom)
+                    add(bottom + 1)
+                }
+            }
+        }
+    }
+    val mesh = MeshResource.createWithMeshModel(MeshModel(vertices, triangles), name = "MemorySkySphere")
+    val material = UnlitMaterial.create()
+    val entity = Entity().apply {
+        setName("MemorySkybox")
+        components.set(ModelComponent(mesh, material))
+    }
+    return MemorySkybox(entity, material).also { it.apply(MemoryEnvironmentPreset.DAY) }
 }
 
 internal fun createMemorySun(): Entity = Entity().apply {

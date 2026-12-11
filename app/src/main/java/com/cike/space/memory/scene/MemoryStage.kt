@@ -336,7 +336,7 @@ fun MemoryStage(
                 locationNote = if (anchors.campusForPhoto) {
                     "照片有燕园 GPS；3D 环境会以拍摄位置为中心。原始 EXIF 不会被修改。"
                 } else {
-                    "照片没有可用的燕园 GPS；切换校园环境仅用于浏览，不代表照片拍摄位置。"
+                    "照片没有可用的燕园 GPS。3D 校园使用燕园默认落点。"
                 },
                 message = environmentMessage,
                 preset = environmentPreset,
@@ -384,20 +384,19 @@ fun MemoryStage(
 
         val coordinates = target.metadata.coordinates
         val mapPoint = coordinates?.let { activeProjection?.project(it.latitude, it.longitude) }
-        val campusTarget = mapPoint != null
+        val photoPoint = coordinates?.takeIf { mapPoint != null }?.let {
+            MemoryCampusCoordinates.fromWgs84(it.latitude, it.longitude)
+        }
         val (prepared, preparedStereo, campusReady) = coroutineScope {
             val photo = async { LocalPhotoImages.load(target.photo, 2048) }
             val stereoImage = async { stereoAsset(target)?.let { LocalPhotoImages.load(it, 2048) } }
             val campus = async {
-                if (!campusTarget) false else {
-                    try {
-                        anchors.ensureCampus(MemoryCampusMode.CAMPUS_3D)
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (failure: Exception) {
-                        library.message = "燕园 3D 模型加载失败，可在环境设置中尝试 2D 地图"
-                        false
-                    }
+                try {
+                    anchors.ensureCampus(MemoryCampusMode.CAMPUS_3D)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
                 }
             }
             Triple(photo.await(), stereoImage.await(), campus.await())
@@ -408,21 +407,17 @@ fun MemoryStage(
             session = session.cancel()
             return@LaunchedEffect
         }
-        if (campusTarget && campusReady) {
-            library.message = null
-            anchors.focusCampusAt(MemoryCampusCoordinates.fromWgs84(coordinates.latitude, coordinates.longitude))
-            anchors.activateCampusForPhoto(true)
+        environmentMessage = ""
+        if (campusReady) {
+            anchors.focusCampusAt(photoPoint ?: MemoryCampusCoordinates.defaultEntryPoint)
+            anchors.activateCampusForPhoto(photoPoint != null)
             environmentMode = MemoryCampusMode.CAMPUS_3D
-            environmentMessage = ""
+            library.message = null
         } else {
             anchors.activateCampusForPhoto(false)
             anchors.resetPhotoLocation()
             environmentMode = MemoryCampusMode.NEUTRAL
-            library.message = when {
-                coordinates == null -> "照片没有 GPS，已进入通用照片空间；不会虚构拍摄地点"
-                !campusTarget -> "照片 GPS 不在燕园范围内，已进入通用照片空间"
-                else -> "燕园模型不可用，已进入通用照片空间"
-            }
+            library.message = "燕园 3D 模型不可用，已进入通用照片空间"
         }
 
         val fromMap = mapPoint != null
@@ -572,8 +567,8 @@ private class MemoryAnchors {
     var ready by mutableStateOf(false)
     private var campusOrigin: Entity? = null
     private var flatMapOrigin: Entity? = null
-    private var photoPoint = CampusLocalPoint(0f, 0f)
-    private var currentPoint = CampusLocalPoint(0f, 0f)
+    private var photoPoint = MemoryCampusCoordinates.defaultEntryPoint
+    private var currentPoint = photoPoint
     private data class CampusLoadRequest(val mode: MemoryCampusMode, val result: CompletableDeferred<Boolean>)
     private val campusLoadRequests = Channel<CampusLoadRequest>(Channel.UNLIMITED)
     private var campusLoaderJob: Job? = null
@@ -656,12 +651,7 @@ private class MemoryAnchors {
         updatePhotoPosition()
     }
 
-    fun resetPhotoLocation() {
-        photoPoint = CampusLocalPoint(0f, 0f)
-        currentPoint = photoPoint
-        updateCampusTransform()
-        updatePhotoPosition()
-    }
+    fun resetPhotoLocation() = focusCampusAt(MemoryCampusCoordinates.defaultEntryPoint)
 
     fun teleportTo(point: CampusLocalPoint) {
         if (!campusAvailable || !campusForPhoto) return
